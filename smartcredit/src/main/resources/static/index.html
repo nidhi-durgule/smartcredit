@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartCredit - AI Loan Assessment</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{font-family:'Inter',sans-serif;min-height:100vh;background:#0a0a0f;display:flex;overflow:hidden;}
+
+        /* ANIMATED BACKGROUND */
+        .bg{position:fixed;inset:0;z-index:0;}
+        .bg-gradient{position:absolute;inset:0;background:linear-gradient(135deg,#0a0a0f 0%,#0d1117 50%,#0a0a0f 100%);}
+        .orb{position:absolute;border-radius:50%;filter:blur(80px);animation:orbFloat 8s ease-in-out infinite;}
+        .orb1{width:500px;height:500px;background:rgba(102,126,234,0.12);top:-100px;left:-100px;animation-delay:0s;}
+        .orb2{width:400px;height:400px;background:rgba(118,75,162,0.1);bottom:-50px;right:-50px;animation-delay:3s;}
+        .orb3{width:300px;height:300px;background:rgba(99,179,237,0.08);top:40%;left:30%;animation-delay:1.5s;}
+        @keyframes orbFloat{0%,100%{transform:translate(0,0) scale(1);}50%{transform:translate(30px,-30px) scale(1.05);}}
+
+        /* GRID LINES */
+        .grid-bg{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,0.02) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.02) 1px,transparent 1px);background-size:50px 50px;}
+
+        /* LEFT PANEL */
+        .left{width:52%;position:relative;z-index:1;display:flex;flex-direction:column;justify-content:center;padding:60px 50px;}
+        .brand-area{margin-bottom:50px;}
+        .brand-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(102,126,234,0.15);border:1px solid rgba(102,126,234,0.3);padding:6px 14px;border-radius:30px;margin-bottom:20px;}
+        .brand-badge span{color:#a5b4fc;font-size:12px;font-weight:500;letter-spacing:0.5px;}
+        .brand-badge .dot{width:6px;height:6px;border-radius:50%;background:#667eea;animation:pulse 2s infinite;}
+        @keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.4;}}
+        .brand-title{font-size:52px;font-weight:800;color:white;line-height:1.1;letter-spacing:-1px;margin-bottom:16px;}
+        .brand-title span{background:linear-gradient(135deg,#667eea,#a855f7,#ec4899);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+        .brand-desc{font-size:16px;color:rgba(255,255,255,0.45);line-height:1.7;max-width:420px;}
+
+        .features-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:40px;}
+        .feat-card{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:14px;padding:16px;transition:all 0.3s;cursor:default;}
+        .feat-card:hover{background:rgba(255,255,255,0.06);border-color:rgba(102,126,234,0.3);transform:translateY(-2px);}
+        .feat-icon{font-size:20px;margin-bottom:8px;}
+        .feat-name{color:white;font-size:13px;font-weight:600;margin-bottom:3px;}
+        .feat-desc{color:rgba(255,255,255,0.35);font-size:11px;line-height:1.5;}
+
+        .stats-row{display:flex;gap:30px;}
+        .stat-item{text-align:left;}
+        .stat-num{font-size:26px;font-weight:800;background:linear-gradient(135deg,#667eea,#a855f7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+        .stat-lbl{color:rgba(255,255,255,0.3);font-size:11px;margin-top:2px;}
+
+        /* RIGHT PANEL */
+        .right{width:48%;position:relative;z-index:1;display:flex;align-items:center;justify-content:center;padding:40px 50px 40px 20px;}
+        .glass-card{background:rgba(255,255,255,0.04);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);border:1px solid rgba(255,255,255,0.08);border-radius:24px;padding:36px;width:100%;max-width:420px;box-shadow:0 25px 50px rgba(0,0,0,0.5);}
+
+        .card-header{margin-bottom:28px;}
+        .card-title{font-size:22px;font-weight:700;color:white;margin-bottom:5px;}
+        .card-subtitle{color:rgba(255,255,255,0.35);font-size:13px;}
+
+        /* TABS */
+        .tabs{display:flex;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);border-radius:14px;padding:4px;margin-bottom:24px;gap:3px;}
+        .tab{flex:1;padding:10px;text-align:center;cursor:pointer;color:rgba(255,255,255,0.4);font-weight:500;font-size:13px;border-radius:11px;transition:all 0.3s;}
+        .tab.active-user{background:linear-gradient(135deg,#667eea,#764ba2);color:white;box-shadow:0 4px 15px rgba(102,126,234,0.3);}
+        .tab.active-admin{background:linear-gradient(135deg,#e53e3e,#c0392b);color:white;box-shadow:0 4px 15px rgba(229,62,62,0.3);}
+
+        /* FORM */
+        .form-group{margin-bottom:16px;}
+        .form-group label{display:block;margin-bottom:7px;color:rgba(255,255,255,0.6);font-size:12px;font-weight:500;letter-spacing:0.3px;}
+        .form-group input{width:100%;padding:13px 16px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);border-radius:12px;font-size:14px;color:white;outline:none;transition:all 0.3s;font-family:'Inter',sans-serif;}
+        .form-group input::placeholder{color:rgba(255,255,255,0.2);}
+        .form-group input:focus{border-color:rgba(102,126,234,0.5);background:rgba(102,126,234,0.08);box-shadow:0 0 0 3px rgba(102,126,234,0.1);}
+        .admin-input:focus{border-color:rgba(229,62,62,0.5)!important;background:rgba(229,62,62,0.08)!important;box-shadow:0 0 0 3px rgba(229,62,62,0.1)!important;}
+
+        /* BUTTONS */
+        .primary-btn{width:100%;padding:14px;border:none;border-radius:13px;font-size:14px;cursor:pointer;font-weight:600;font-family:'Inter',sans-serif;transition:all 0.3s;letter-spacing:0.3px;}
+        .user-submit{background:linear-gradient(135deg,#667eea,#764ba2);color:white;}
+        .user-submit:hover{transform:translateY(-2px);box-shadow:0 8px 25px rgba(102,126,234,0.4);}
+        .admin-submit{background:linear-gradient(135deg,#e53e3e,#c0392b);color:white;}
+        .admin-submit:hover{transform:translateY(-2px);box-shadow:0 8px 25px rgba(229,62,62,0.4);}
+        .primary-btn:active{transform:translateY(0);}
+
+        .msg{margin-top:12px;padding:11px 14px;border-radius:10px;font-size:13px;display:none;font-weight:500;}
+        .msg-error{background:rgba(229,62,62,0.12);border:1px solid rgba(229,62,62,0.25);color:#fc8181;}
+        .msg-success{background:rgba(72,187,120,0.12);border:1px solid rgba(72,187,120,0.25);color:#68d391;}
+
+        .divider{display:flex;align-items:center;gap:12px;margin:16px 0;}
+        .divider hr{flex:1;border:none;border-top:1px solid rgba(255,255,255,0.07);}
+        .divider span{color:rgba(255,255,255,0.2);font-size:12px;}
+
+        .link-text{text-align:center;color:rgba(255,255,255,0.3);font-size:13px;}
+        .link-text a{color:#a5b4fc;cursor:pointer;font-weight:500;text-decoration:none;}
+        .link-text a:hover{color:#667eea;}
+
+        .admin-hint{background:rgba(229,62,62,0.08);border:1px solid rgba(229,62,62,0.15);border-radius:10px;padding:12px;text-align:center;margin-top:14px;color:rgba(255,255,255,0.3);font-size:12px;}
+        .admin-hint strong{color:rgba(255,100,100,0.7);}
+    </style>
+</head>
+<body>
+<div class="bg">
+    <div class="bg-gradient"></div>
+    <div class="grid-bg"></div>
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="orb orb3"></div>
+</div>
+
+<!-- LEFT -->
+<div class="left">
+    <div class="brand-area">
+        <div class="brand-badge">
+            <div class="dot"></div>
+            <span>AI-POWERED FINTECH PLATFORM</span>
+        </div>
+        <div class="brand-title">Smart<span>Credit</span></div>
+        <p class="brand-desc">Get instant loan decisions powered by AI. Know your eligibility, understand your risk, and take control of your financial future.</p>
+    </div>
+
+    <div class="features-grid">
+        <div class="feat-card">
+            <div class="feat-icon">🤖</div>
+            <div class="feat-name">AI Risk Analysis</div>
+            <div class="feat-desc">Instant decisions using DTI, LTI & credit scoring algorithms</div>
+        </div>
+        <div class="feat-card">
+            <div class="feat-icon">🧪</div>
+            <div class="feat-name">Loan Simulator</div>
+            <div class="feat-desc">Predict your approval before submitting any application</div>
+        </div>
+        <div class="feat-card">
+            <div class="feat-icon">📄</div>
+            <div class="feat-name">PDF Reports</div>
+            <div class="feat-desc">Download detailed assessment reports with improvement tips</div>
+        </div>
+        <div class="feat-card">
+            <div class="feat-icon">📊</div>
+            <div class="feat-name">Analytics Dashboard</div>
+            <div class="feat-desc">Complete financial insights with charts and visualizations</div>
+        </div>
+    </div>
+
+    <div class="stats-row">
+        <div class="stat-item"><div class="stat-num">500+</div><div class="stat-lbl">Active Users</div></div>
+        <div class="stat-item"><div class="stat-num">98%</div><div class="stat-lbl">Accuracy Rate</div></div>
+        <div class="stat-item"><div class="stat-num">&lt;2s</div><div class="stat-lbl">Decision Time</div></div>
+        <div class="stat-item"><div class="stat-num">3</div><div class="stat-lbl">Languages</div></div>
+    </div>
+</div>
+
+<!-- RIGHT -->
+<div class="right">
+    <div class="glass-card">
+        <div class="card-header">
+            <div class="card-title" id="cardTitle">Welcome back 👋</div>
+            <div class="card-subtitle" id="cardSubtitle">Sign in to your account to continue</div>
+        </div>
+
+        <div class="tabs">
+            <div class="tab active-user" id="tab-user" onclick="switchTab('user')">👤 User</div>
+            <div class="tab" id="tab-admin" onclick="switchTab('admin')">👑 Admin</div>
+        </div>
+
+        <!-- USER LOGIN -->
+        <div id="userSection">
+            <div id="loginView">
+                <div class="form-group">
+                    <label>EMAIL ADDRESS</label>
+                    <input type="email" id="loginEmail" placeholder="you@example.com">
+                </div>
+                <div class="form-group">
+                    <label>PASSWORD</label>
+                    <input type="password" id="loginPassword" placeholder="Enter your password">
+                </div>
+                <button class="primary-btn user-submit" onclick="userLogin()">Sign In →</button>
+                <div class="msg" id="loginMsg"></div>
+                <div class="divider"><hr><span>or</span><hr></div>
+                <div class="link-text">New to SmartCredit? <a onclick="switchView('register')">Create account</a></div>
+            </div>
+
+            <div id="registerView" style="display:none">
+                <div class="form-group">
+                    <label>FULL NAME</label>
+                    <input type="text" id="regName" placeholder="Your full name">
+                </div>
+                <div class="form-group">
+                    <label>EMAIL ADDRESS</label>
+                    <input type="email" id="regEmail" placeholder="you@example.com">
+                </div>
+                <div class="form-group">
+                    <label>PHONE NUMBER</label>
+                    <input type="text" id="regPhone" placeholder="+91 9876543210">
+                </div>
+                <div class="form-group">
+                    <label>PASSWORD</label>
+                    <input type="password" id="regPassword" placeholder="Create a strong password">
+                </div>
+                <button class="primary-btn user-submit" onclick="register()">Create Account →</button>
+                <div class="msg" id="registerMsg"></div>
+                <div class="divider"><hr><span>or</span><hr></div>
+                <div class="link-text">Already have an account? <a onclick="switchView('login')">Sign in</a></div>
+            </div>
+        </div>
+
+        <!-- ADMIN LOGIN -->
+        <div id="adminSection" style="display:none">
+            <div class="form-group">
+                <label>ADMIN USERNAME</label>
+                <input type="text" id="adminUser" placeholder="admin" class="admin-input">
+            </div>
+            <div class="form-group">
+                <label>ADMIN PASSWORD</label>
+                <input type="password" id="adminPass" placeholder="••••••••" class="admin-input">
+            </div>
+            <button class="primary-btn admin-submit" onclick="adminLogin()">Access Admin Panel →</button>
+            <div class="msg" id="adminMsg"></div>
+            <div class="admin-hint">🔐 Restricted access only<br><strong>Default: admin / admin123</strong></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function switchTab(tab) {
+      const isUser = tab === 'user';
+      document.getElementById('tab-user').className = 'tab' + (isUser ? ' active-user' : '');
+      document.getElementById('tab-admin').className = 'tab' + (!isUser ? ' active-admin' : '');
+      document.getElementById('userSection').style.display = isUser ? 'block' : 'none';
+      document.getElementById('adminSection').style.display = isUser ? 'none' : 'block';
+      document.getElementById('cardTitle').textContent = isUser ? 'Welcome back 👋' : 'Admin Access 🔐';
+      document.getElementById('cardSubtitle').textContent = isUser ? 'Sign in to your account to continue' : 'Restricted to authorized personnel only';
+    }
+
+    function switchView(view) {
+      document.getElementById('loginView').style.display = view === 'login' ? 'block' : 'none';
+      document.getElementById('registerView').style.display = view === 'register' ? 'block' : 'none';
+      document.getElementById('cardTitle').textContent = view === 'login' ? 'Welcome back 👋' : 'Create account ✨';
+      document.getElementById('cardSubtitle').textContent = view === 'login' ? 'Sign in to your account to continue' : 'Join SmartCredit today — it\'s free';
+    }
+
+    async function userLogin() {
+      const email = document.getElementById('loginEmail').value;
+      const password = document.getElementById('loginPassword').value;
+      if (!email || !password) { showMsg('loginMsg','error','Please fill all fields'); return; }
+      const btn = document.querySelector('.user-submit');
+      btn.textContent = 'Signing in...'; btn.disabled = true;
+      try {
+        const res = await fetch('http://localhost:8080/api/users/login', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({email,password}) });
+        if (res.ok) {
+          const data = await res.json();
+          localStorage.setItem('userId', data.id);
+          localStorage.setItem('userName', data.fullName);
+          localStorage.setItem('userRole', 'USER');
+          btn.textContent = '✓ Success!';
+          setTimeout(() => window.location.href = 'dashboard.html', 500);
+        } else { showMsg('loginMsg','error','Invalid email or password'); btn.textContent='Sign In →'; btn.disabled=false; }
+      } catch(e) { showMsg('loginMsg','error','Cannot connect to server'); btn.textContent='Sign In →'; btn.disabled=false; }
+    }
+
+    async function register() {
+      const user = { fullName:document.getElementById('regName').value, email:document.getElementById('regEmail').value, phone:document.getElementById('regPhone').value, password:document.getElementById('regPassword').value };
+      if (!user.fullName||!user.email||!user.password) { showMsg('registerMsg','error','Please fill all required fields'); return; }
+      const btn = document.querySelectorAll('.user-submit')[1]||document.querySelector('#registerView .primary-btn');
+      try {
+        const res = await fetch('http://localhost:8080/api/users/register', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(user) });
+        if (res.ok) { showMsg('registerMsg','success','Account created! Please sign in'); setTimeout(()=>switchView('login'), 2000); }
+        else { showMsg('registerMsg','error','Email already exists'); }
+      } catch(e) { showMsg('registerMsg','error','Cannot connect to server'); }
+    }
+
+    function adminLogin() {
+      const u = document.getElementById('adminUser').value;
+      const p = document.getElementById('adminPass').value;
+      const btn = document.querySelector('.admin-submit');
+      if (u==='admin' && p==='admin123') {
+        btn.textContent = '✓ Access Granted!';
+        localStorage.setItem('userId','admin');
+        localStorage.setItem('userName','Administrator');
+        localStorage.setItem('userRole','ADMIN');
+        setTimeout(() => window.location.href='dashboard.html', 500);
+      } else { showMsg('adminMsg','error','Invalid admin credentials'); }
+    }
+
+    function showMsg(id, type, text) {
+      const el = document.getElementById(id);
+      el.className = 'msg msg-' + type;
+      el.style.display = 'block';
+      el.textContent = (type==='error'?'⚠ ':'✓ ') + text;
+    }
+</script>
+</body>
+</html>

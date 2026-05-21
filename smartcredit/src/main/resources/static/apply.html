@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartCredit - Apply for Loan</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: #f5f6fa; min-height: 100vh; }
+        .navbar { background: linear-gradient(135deg, #667eea, #764ba2); padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 20px rgba(102,126,234,0.3); }
+        .navbar h1 { color: white; font-size: 22px; font-weight: 700; }
+        .nav-links { display: flex; align-items: center; gap: 15px; }
+        .nav-btn { color: white; cursor: pointer; background: rgba(255,255,255,0.15); padding: 7px 16px; border-radius: 20px; font-size: 13px; text-decoration: none; transition: all 0.3s; }
+        .nav-btn:hover { background: rgba(255,255,255,0.25); }
+        .main { max-width: 700px; margin: 35px auto; padding: 0 20px; }
+        .page-title { text-align: center; margin-bottom: 30px; }
+        .page-title h2 { font-size: 26px; color: #333; font-weight: 700; }
+        .page-title p { color: #888; margin-top: 8px; font-size: 14px; }
+        .card { background: white; padding: 35px; border-radius: 20px; box-shadow: 0 8px 30px rgba(0,0,0,0.08); }
+        .section-title { font-size: 14px; font-weight: 600; color: #667eea; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid #f0f0f0; }
+        .row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 7px; color: #444; font-size: 13px; font-weight: 600; }
+        .hint { color: #aaa; font-size: 11px; font-weight: 400; margin-left: 6px; }
+        input, select { width: 100%; padding: 12px 16px; border: 2px solid #f0f0f0; border-radius: 10px; font-size: 14px; outline: none; transition: all 0.3s; background: #fafafa; color: #333; }
+        input:focus, select:focus { border-color: #667eea; background: white; box-shadow: 0 0 0 4px rgba(102,126,234,0.1); }
+        .credit-score-display { text-align: center; font-size: 32px; font-weight: 700; color: #667eea; margin: 5px 0; }
+        .credit-label { text-align: center; font-size: 12px; padding: 3px 12px; border-radius: 20px; display: inline-block; margin: 0 auto; }
+        .score-container { text-align: center; }
+        .submit-btn { width: 100%; padding: 16px; background: linear-gradient(135deg, #667eea, #764ba2); color: white; border: none; border-radius: 12px; font-size: 16px; cursor: pointer; font-weight: 700; letter-spacing: 0.5px; transition: all 0.3s; margin-top: 10px; }
+        .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(102,126,234,0.4); }
+        .info-box { background: linear-gradient(135deg, #f0f4ff, #f8f0ff); border: 1px solid #e0e7ff; padding: 15px 20px; border-radius: 12px; margin-bottom: 25px; font-size: 13px; color: #555; }
+        .info-box strong { color: #667eea; }
+    </style>
+</head>
+<body>
+<div class="navbar">
+    <h1>💳 SmartCredit</h1>
+    <div class="nav-links">
+        <span style="color:rgba(255,255,255,0.8);font-size:13px" id="welcomeMsg"></span>
+        <a class="nav-btn" onclick="window.location.href='simulator.html'">🧪 Simulator</a>
+        <a class="nav-btn" onclick="window.location.href='dashboard.html'">📊 Dashboard</a>
+        <a class="nav-btn" onclick="logout()">Logout</a>
+    </div>
+</div>
+
+<div class="main">
+    <div class="page-title">
+        <h2>📋 Loan Application</h2>
+        <p>Fill in your financial details for instant AI-powered assessment</p>
+    </div>
+
+    <div class="info-box">
+        💡 <strong>How it works:</strong> Our AI analyzes your DTI ratio, LTI ratio, credit score, and employment stability to compute a risk score and give you an instant decision with full transparency.
+    </div>
+
+    <div class="card">
+        <div class="section-title">💰 Loan Details</div>
+        <div class="row">
+            <div class="form-group">
+                <label>Loan Amount <span class="hint">(₹)</span></label>
+                <input type="number" id="loanAmount" placeholder="e.g. 500000">
+            </div>
+            <div class="form-group">
+                <label>Loan Purpose</label>
+                <select id="loanPurpose">
+                    <option value="home">🏠 Home Loan</option>
+                    <option value="education">🎓 Education</option>
+                    <option value="business">💼 Business</option>
+                    <option value="personal">👤 Personal</option>
+                    <option value="vehicle">🚗 Vehicle</option>
+                    <option value="medical">🏥 Medical</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="section-title">💼 Financial Information</div>
+        <div class="row">
+            <div class="form-group">
+                <label>Annual Income <span class="hint">(₹)</span></label>
+                <input type="number" id="annualIncome" placeholder="e.g. 600000">
+            </div>
+            <div class="form-group">
+                <label>Monthly Debt <span class="hint">(existing EMIs)</span></label>
+                <input type="number" id="monthlyDebt" placeholder="e.g. 5000">
+            </div>
+        </div>
+
+        <div class="section-title">📊 Credit Profile</div>
+        <div class="row">
+            <div class="form-group">
+                <label>Credit Score <span class="hint">(300-900)</span></label>
+                <input type="number" id="creditScore" placeholder="e.g. 750" min="300" max="900" oninput="updateCreditLabel(this.value)">
+                <div class="score-container" style="margin-top:8px">
+                    <div class="credit-score-display" id="scoreDisplay">-</div>
+                    <div class="credit-label" id="scoreLabel" style="background:#f0f0f0;color:#888">Enter score</div>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Employment Status</label>
+                <select id="employmentStatus">
+                    <option value="employed">✅ Employed (Full-time)</option>
+                    <option value="self-employed">💡 Self Employed</option>
+                    <option value="part-time">⏰ Part-time</option>
+                    <option value="unemployed">❌ Unemployed</option>
+                </select>
+            </div>
+        </div>
+
+        <button class="submit-btn" onclick="applyLoan()">🤖 Get AI Assessment →</button>
+    </div>
+</div>
+
+<script>
+    const userId = localStorage.getItem('userId');
+    const userName = localStorage.getItem('userName');
+    if (!userId) window.location.href = 'index.html';
+    document.getElementById('welcomeMsg').textContent = 'Hi, ' + userName?.split(' ')[0];
+
+    function updateCreditLabel(val) {
+      const display = document.getElementById('scoreDisplay');
+      const label = document.getElementById('scoreLabel');
+      display.textContent = val || '-';
+      if (!val) { label.style.background='#f0f0f0'; label.style.color='#888'; label.textContent='Enter score'; return; }
+      if (val >= 750) { label.style.background='#d4edda'; label.style.color='#28a745'; label.textContent='Excellent ⭐'; }
+      else if (val >= 650) { label.style.background='#fff3cd'; label.style.color='#856404'; label.textContent='Good 👍'; }
+      else if (val >= 550) { label.style.background='#fde8d8'; label.style.color='#c0392b'; label.textContent='Fair ⚠️'; }
+      else { label.style.background='#f8d7da'; label.style.color='#dc3545'; label.textContent='Poor ❌'; }
+    }
+
+    async function applyLoan() {
+      const btn = document.querySelector('.submit-btn');
+      btn.textContent = '⏳ Analyzing...';
+      btn.disabled = true;
+      const application = {
+        loanAmount: parseFloat(document.getElementById('loanAmount').value),
+        annualIncome: parseFloat(document.getElementById('annualIncome').value),
+        monthlyDebt: parseFloat(document.getElementById('monthlyDebt').value),
+        creditScore: parseInt(document.getElementById('creditScore').value),
+        employmentStatus: document.getElementById('employmentStatus').value,
+        loanPurpose: document.getElementById('loanPurpose').value
+      };
+      try {
+        const res = await fetch(`http://localhost:8080/api/loans/apply/${userId}`, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(application) });
+        if (res.ok) { const data = await res.json(); localStorage.setItem('lastDecision', JSON.stringify(data)); setTimeout(() => window.location.href = 'dashboard.html', 500); }
+        else { alert('Error submitting!'); btn.textContent = '🤖 Get AI Assessment →'; btn.disabled = false; }
+      } catch(e) { alert('Cannot connect to server!'); btn.textContent = '🤖 Get AI Assessment →'; btn.disabled = false; }
+    }
+    function logout() { localStorage.clear(); window.location.href = 'index.html'; }
+</script>
+</body>
+</html>

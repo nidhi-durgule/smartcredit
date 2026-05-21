@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartCredit</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{font-family:'Inter',sans-serif;background:#0a0b0f;display:flex;min-height:100vh;color:#e2e8f0;}
+        .sidebar{width:240px;background:#0d0e14;border-right:1px solid rgba(255,255,255,0.05);min-height:100vh;position:fixed;left:0;top:0;z-index:100;display:flex;flex-direction:column;}
+        .logo-wrap{padding:18px 16px 14px;border-bottom:1px solid rgba(255,255,255,0.05);}
+        .logo-row{display:flex;align-items:center;gap:9px;}
+        .logo-ico{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#6366f1,#8b5cf6);display:flex;align-items:center;justify-content:center;font-size:13px;}
+        .logo-txt h2{color:white;font-size:13px;font-weight:700;}
+        .logo-txt p{color:rgba(255,255,255,0.18);font-size:9px;}
+        .user-wrap{padding:11px 14px;border-bottom:1px solid rgba(255,255,255,0.05);display:flex;align-items:center;gap:9px;}
+        .av{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#8b5cf6);display:flex;align-items:center;justify-content:center;color:white;font-size:11px;font-weight:700;flex-shrink:0;}
+        .un{color:white;font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px;}
+        .ur{font-size:9px;margin-top:1px;padding:1px 5px;border-radius:20px;display:inline-block;}
+        .ru{background:rgba(99,102,241,0.15);color:#a5b4fc;}
+        .ra{background:rgba(239,68,68,0.15);color:#f87171;}
+        .bt{font-size:9px;padding:1px 6px;border-radius:20px;font-weight:700;margin-top:2px;display:inline-block;}
+        .bpl{background:linear-gradient(135deg,rgba(168,85,247,0.3),rgba(59,130,246,0.3));color:#c084fc;border:1px solid rgba(168,85,247,0.3);}
+        .bgo{background:rgba(245,158,11,0.2);color:#fbbf24;border:1px solid rgba(245,158,11,0.3);}
+        .bsi{background:rgba(148,163,184,0.2);color:#94a3b8;border:1px solid rgba(148,163,184,0.3);}
+        .bbr{background:rgba(180,120,60,0.2);color:#cd7c3e;border:1px solid rgba(180,120,60,0.3);}
+        .bnw{background:rgba(16,185,129,0.15);color:#34d399;border:1px solid rgba(16,185,129,0.2);}
+        .nav-wrap{flex:1;padding:7px 5px;overflow-y:auto;}
+        .nlbl{font-size:9px;color:rgba(255,255,255,0.13);text-transform:uppercase;letter-spacing:1px;padding:6px 9px 2px;}
+        .ni{display:flex;align-items:center;gap:7px;padding:8px 9px;color:rgba(255,255,255,0.32);cursor:pointer;border-radius:7px;transition:all 0.2s;font-size:11px;font-weight:500;margin-bottom:1px;}
+        .ni:hover{background:rgba(255,255,255,0.04);color:rgba(255,255,255,0.65);}
+        .ni.active{background:linear-gradient(135deg,rgba(99,102,241,0.18),rgba(139,92,246,0.18));color:white;border:1px solid rgba(99,102,241,0.18);}
+        .nico{font-size:12px;width:15px;text-align:center;flex-shrink:0;}
+        .nb{background:#ef4444;color:white;font-size:8px;font-weight:700;padding:1px 4px;border-radius:8px;margin-left:auto;}
+        .foot{padding:10px;border-top:1px solid rgba(255,255,255,0.05);}
+        .lt{font-size:9px;color:rgba(255,255,255,0.13);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;}
+        .lr{display:flex;gap:3px;}
+        .lb{flex:1;padding:5px 0;text-align:center;border-radius:6px;font-size:10px;font-weight:500;cursor:pointer;border:1px solid rgba(255,255,255,0.06);color:rgba(255,255,255,0.25);background:transparent;transition:all 0.2s;font-family:'Inter',sans-serif;}
+        .lb:hover{border-color:rgba(255,255,255,0.15);color:rgba(255,255,255,0.6);}
+        .lb.active{background:linear-gradient(135deg,#6366f1,#8b5cf6);color:white;border-color:transparent;}
+        .lo{display:flex;align-items:center;gap:6px;padding:6px 9px;color:rgba(255,255,255,0.22);cursor:pointer;border-radius:7px;font-size:11px;font-weight:500;transition:all 0.2s;margin-top:7px;}
+        .lo:hover{background:rgba(239,68,68,0.1);color:#f87171;}
+        .main{margin-left:240px;flex:1;padding:22px;min-height:100vh;}
+        .page{display:none;}.page.active{display:block;}
+        .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;}
+        .tbl h1{font-size:19px;font-weight:700;color:white;letter-spacing:-0.5px;}
+        .tbl p{color:rgba(255,255,255,0.22);font-size:11px;margin-top:2px;}
+        .tbr{display:flex;align-items:center;gap:8px;}
+        .bon{background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.2);padding:4px 9px;border-radius:7px;font-size:10px;color:#34d399;}
+        .sg{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px;}
+        .sc{background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.05);border-radius:11px;padding:13px 14px;transition:all 0.25s;position:relative;overflow:hidden;}
+        .sc::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--a);}
+        .sc:hover{background:rgba(255,255,255,0.04);transform:translateY(-1px);}
+        .sct{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;}
+        .sco{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:12px;background:var(--ab);}
+        .sn{font-size:22px;font-weight:800;color:white;letter-spacing:-1px;}
+        .sl2{font-size:10px;color:rgba(255,255,255,0.22);margin-top:1px;}
+        .card{background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.05);border-radius:11px;padding:16px;margin-bottom:12px;}
+        .ch{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+        .ct{font-size:12px;font-weight:600;color:white;}
+        .g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;}
+        .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+        .db{padding:14px;border-radius:9px;text-align:center;margin-bottom:10px;}
+        .da{background:linear-gradient(135deg,rgba(16,185,129,0.1),rgba(5,150,105,0.07));border:1px solid rgba(16,185,129,0.2);}
+        .dr{background:linear-gradient(135deg,rgba(239,68,68,0.1),rgba(220,38,38,0.07));border:1px solid rgba(239,68,68,0.2);}
+        .du{background:linear-gradient(135deg,rgba(245,158,11,0.1),rgba(217,119,6,0.07));border:1px solid rgba(245,158,11,0.2);}
+        .dt{font-size:16px;font-weight:800;}.da .dt{color:#34d399;}.dr .dt{color:#f87171;}.du .dt{color:#fbbf24;}
+        .ds{font-size:10px;color:rgba(255,255,255,0.28);margin-top:3px;line-height:1.5;}
+        .mr{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:9px 0;}
+        .mb{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.05);padding:9px;border-radius:8px;text-align:center;}
+        .mv{font-size:14px;font-weight:700;color:#a5b4fc;}
+        .ml2{font-size:9px;color:rgba(255,255,255,0.22);margin-top:1px;}
+        .em2{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:7px 0;}
+        .pi{margin-bottom:10px;}
+        .ph{display:flex;justify-content:space-between;font-size:10px;color:rgba(255,255,255,0.28);margin-bottom:3px;}
+        .pt{height:4px;background:rgba(255,255,255,0.05);border-radius:4px;overflow:hidden;}
+        .pf{height:100%;border-radius:4px;transition:width 1.2s ease;}
+        .pb2{background:linear-gradient(90deg,#6366f1,#8b5cf6);}
+        .po{background:linear-gradient(90deg,#f97316,#fb923c);}
+        .pg{background:linear-gradient(90deg,#10b981,#34d399);}
+        .tl{display:flex;justify-content:space-between;padding:6px 0;position:relative;margin-bottom:10px;}
+        .tl::before{content:'';position:absolute;top:13px;left:7%;right:7%;height:2px;background:rgba(255,255,255,0.04);z-index:0;}
+        .ts{text-align:center;position:relative;z-index:1;flex:1;}
+        .td{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 4px;font-size:10px;border:2px solid rgba(255,255,255,0.06);background:#0d0e14;}
+        .td.done{background:linear-gradient(135deg,#6366f1,#8b5cf6);border-color:#6366f1;}
+        .td.act{background:rgba(245,158,11,0.15);border-color:#f59e0b;animation:tp 1.5s infinite;}
+        .td.gd{background:linear-gradient(135deg,#10b981,#34d399);border-color:#10b981;}
+        @keyframes tp{0%,100%{box-shadow:0 0 0 0 rgba(245,158,11,0.3);}50%{box-shadow:0 0 0 5px rgba(245,158,11,0);}}
+        .tl2{font-size:9px;color:rgba(255,255,255,0.18);}
+        .tl2.dl{color:#818cf8;}.tl2.gl{color:#34d399;}
+        .ab2{border-radius:9px;padding:12px;margin-bottom:9px;}
+        .ar{background:rgba(239,68,68,0.06);border:1px solid rgba(239,68,68,0.14);}
+        .ag{background:rgba(16,185,129,0.06);border:1px solid rgba(16,185,129,0.14);}
+        .at2{font-size:11px;font-weight:600;margin-bottom:7px;}
+        .ar .at2{color:#f87171;}.ag .at2{color:#34d399;}
+        .ri{display:flex;gap:6px;margin-bottom:6px;align-items:flex-start;}
+        .rt{font-size:10px;color:rgba(255,255,255,0.32);line-height:1.5;}
+        .rt strong{color:rgba(255,255,255,0.58);display:block;margin-bottom:1px;}
+        .ti{display:flex;gap:5px;margin-bottom:4px;font-size:10px;color:rgba(255,255,255,0.32);}
+        .fw{background:rgba(245,158,11,0.07);border:1px solid rgba(245,158,11,0.18);border-radius:8px;padding:8px 11px;margin:7px 0;font-size:10px;color:#fbbf24;display:flex;align-items:center;gap:6px;}
+        .rb{background:rgba(168,85,247,0.07);border:1px solid rgba(168,85,247,0.16);border-radius:8px;padding:8px 11px;margin:7px 0;font-size:10px;color:#c084fc;}
+        .credit-limit-card{background:linear-gradient(135deg,#1e1b4b,#1a1a2e);border:1px solid rgba(99,102,241,0.3);border-radius:12px;padding:18px;margin-bottom:12px;position:relative;overflow:hidden;}
+        .credit-limit-card::before{content:'';position:absolute;top:-20px;right:-20px;width:80px;height:80px;border-radius:50%;background:rgba(99,102,241,0.1);}
+        .cl-label{font-size:10px;color:rgba(255,255,255,0.35);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;}
+        .cl-amount{font-size:28px;font-weight:800;color:white;letter-spacing:-1px;}
+        .cl-sub{font-size:10px;color:rgba(255,255,255,0.3);margin-top:2px;}
+        .cl-bar-wrap{margin-top:12px;}
+        .cl-bar-label{display:flex;justify-content:space-between;font-size:10px;color:rgba(255,255,255,0.28);margin-bottom:4px;}
+        .cl-bar{height:6px;background:rgba(255,255,255,0.08);border-radius:6px;overflow:hidden;}
+        .cl-fill{height:100%;background:linear-gradient(90deg,#6366f1,#34d399);border-radius:6px;transition:width 1s ease;}
+        .offer-card{background:linear-gradient(135deg,rgba(16,185,129,0.08),rgba(99,102,241,0.08));border:1px solid rgba(16,185,129,0.25);border-radius:11px;padding:14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;transition:all 0.2s;}
+        .offer-card:hover{border-color:rgba(16,185,129,0.4);}
+        .offer-badge{background:rgba(16,185,129,0.15);color:#34d399;font-size:9px;font-weight:700;padding:2px 7px;border-radius:20px;border:1px solid rgba(16,185,129,0.25);margin-bottom:5px;display:inline-block;}
+        .offer-amount{font-size:18px;font-weight:800;color:white;}
+        .offer-rate{font-size:11px;color:rgba(255,255,255,0.4);margin-top:2px;}
+        .offer-apply{background:linear-gradient(135deg,#10b981,#059669);color:white;border:none;padding:7px 14px;border-radius:7px;font-size:11px;cursor:pointer;font-weight:600;font-family:'Inter',sans-serif;transition:all 0.2s;}
+        .offer-apply:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(16,185,129,0.3);}
+        .account-card{background:linear-gradient(135deg,#1e1b4b,#1a1a2e);border:1px solid rgba(99,102,241,0.3);border-radius:12px;padding:18px;margin-bottom:12px;position:relative;overflow:hidden;}
+        .acc-badge{background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.3);color:#34d399;font-size:9px;font-weight:600;padding:2px 8px;border-radius:20px;display:inline-block;margin-bottom:9px;}
+        .acc-number{font-size:20px;font-weight:800;color:white;letter-spacing:2px;font-family:monospace;}
+        .acc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:11px;}
+        .acc-item{background:rgba(255,255,255,0.05);border-radius:8px;padding:9px;text-align:center;}
+        .acc-val{font-size:12px;font-weight:700;color:#a5b4fc;}
+        .acc-lbl{font-size:9px;color:rgba(255,255,255,0.28);margin-top:1px;}
+        /* EMI TABLE */
+        .emi-table{width:100%;border-collapse:collapse;font-size:11px;}
+        .emi-table th{background:rgba(255,255,255,0.03);padding:8px 10px;text-align:left;color:rgba(255,255,255,0.22);font-size:9px;text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid rgba(255,255,255,0.05);}
+        .emi-table td{padding:9px 10px;border-bottom:1px solid rgba(255,255,255,0.03);color:rgba(255,255,255,0.6);}
+        .emi-table tr:hover td{background:rgba(255,255,255,0.02);}
+        .sp{background:rgba(16,185,129,0.12);color:#34d399;padding:2px 8px;border-radius:20px;font-size:9px;font-weight:600;}
+        .sd{background:rgba(245,158,11,0.12);color:#fbbf24;padding:2px 8px;border-radius:20px;font-size:9px;font-weight:600;}
+        .so{background:rgba(239,68,68,0.12);color:#f87171;padding:2px 8px;border-radius:20px;font-size:9px;font-weight:600;}
+        .su{background:rgba(99,102,241,0.12);color:#a5b4fc;padding:2px 8px;border-radius:20px;font-size:9px;font-weight:600;}
+        .pay-btn{background:linear-gradient(135deg,#10b981,#059669);color:white;border:none;padding:4px 10px;border-radius:6px;font-size:10px;cursor:pointer;font-weight:600;font-family:'Inter',sans-serif;transition:all 0.2s;}
+        .pay-btn:hover{transform:translateY(-1px);box-shadow:0 3px 10px rgba(16,185,129,0.3);}
+        .pay-btn:disabled{opacity:0.4;cursor:not-allowed;transform:none;}
+        /* CREDIT SCORE METER */
+        .score-meter{background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.05);border-radius:11px;padding:16px;margin-bottom:12px;}
+        .score-display{text-align:center;margin-bottom:14px;}
+        .score-num{font-size:48px;font-weight:800;letter-spacing:-2px;}
+        .score-range{font-size:10px;color:rgba(255,255,255,0.25);margin-top:2px;}
+        .score-bar-wrap{position:relative;margin:10px 0;}
+        .score-gradient{height:8px;border-radius:8px;background:linear-gradient(90deg,#ef4444,#f59e0b,#34d399);}
+        .score-indicator{position:absolute;top:-4px;width:16px;height:16px;border-radius:50%;background:white;border:2px solid #6366f1;transform:translateX(-50%);transition:left 1s ease;box-shadow:0 2px 6px rgba(0,0,0,0.4);}
+        .score-labels{display:flex;justify-content:space-between;font-size:9px;color:rgba(255,255,255,0.2);margin-top:4px;}
+        .weight-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;}
+        .wf{background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.05);border-radius:8px;padding:10px;display:flex;align-items:center;gap:9px;}
+        .wf-ico{font-size:16px;}
+        .wf-info{flex:1;}
+        .wf-name{font-size:10px;color:rgba(255,255,255,0.4);margin-bottom:2px;}
+        .wf-val{font-size:12px;font-weight:700;color:white;}
+        .wf-bar{height:3px;background:rgba(255,255,255,0.06);border-radius:3px;overflow:hidden;margin-top:4px;}
+        .wf-fill{height:100%;border-radius:3px;transition:width 1s ease;}
+        /* FORM */
+        .fs{margin-bottom:14px;}
+        .fst{font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:#6366f1;margin-bottom:10px;padding-bottom:5px;border-bottom:1px solid rgba(99,102,241,0.15);}
+        .fr{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+        .fg{margin-bottom:11px;}
+        .fg label{display:block;margin-bottom:4px;color:rgba(255,255,255,0.28);font-size:9px;font-weight:500;letter-spacing:0.5px;}
+        .fg input,.fg select{width:100%;padding:9px 11px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);border-radius:8px;font-size:12px;color:white;outline:none;transition:all 0.2s;font-family:'Inter',sans-serif;}
+        .fg select option{background:#1a1a2e;color:white;}
+        .fg input::placeholder{color:rgba(255,255,255,0.1);}
+        .fg input:focus,.fg select:focus{border-color:rgba(99,102,241,0.4);background:rgba(99,102,241,0.06);}
+        .ib2{background:rgba(99,102,241,0.07);border:1px solid rgba(99,102,241,0.14);padding:9px 13px;border-radius:8px;margin-bottom:13px;font-size:10px;color:rgba(255,255,255,0.32);}
+        .ai-box{background:rgba(16,185,129,0.06);border:1px solid rgba(16,185,129,0.14);border-radius:7px;padding:9px 11px;font-size:10px;color:rgba(255,255,255,0.38);}
+        .btn{padding:9px 16px;border:none;border-radius:8px;font-size:11px;cursor:pointer;font-weight:600;font-family:'Inter',sans-serif;transition:all 0.22s;}
+        .bp{background:linear-gradient(135deg,#6366f1,#8b5cf6);color:white;}
+        .bp:hover{transform:translateY(-1px);box-shadow:0 5px 14px rgba(99,102,241,0.35);}
+        .bg2{background:linear-gradient(135deg,#10b981,#059669);color:white;}
+        .bg2:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(16,185,129,0.3);}
+        .bfull{width:100%;padding:11px;}
+        .sg2{margin-bottom:14px;}
+        .sh2{display:flex;justify-content:space-between;margin-bottom:5px;}
+        .slbl{font-size:10px;color:rgba(255,255,255,0.32);font-weight:500;}
+        .sval{font-size:11px;font-weight:700;color:#a5b4fc;}
+        input[type=range]{width:100%;height:3px;border-radius:3px;outline:none;cursor:pointer;-webkit-appearance:none;background:rgba(255,255,255,0.08);}
+        input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#8b5cf6);cursor:pointer;}
+        .str2{height:6px;background:rgba(255,255,255,0.05);border-radius:6px;overflow:hidden;margin:6px 0;}
+        .stf{height:100%;background:linear-gradient(90deg,#ef4444,#f59e0b,#10b981);border-radius:6px;transition:width 0.8s ease;}
+        .hi{padding:10px 12px;border:1px solid rgba(255,255,255,0.05);border-radius:9px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,0.01);transition:all 0.2s;}
+        .hi:hover{border-color:rgba(99,102,241,0.22);background:rgba(99,102,241,0.04);}
+        .notif-item{display:flex;gap:9px;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,0.04);align-items:flex-start;transition:all 0.2s;}
+        .notif-item:hover{background:rgba(255,255,255,0.02);}
+        .notif-item.unread{background:rgba(99,102,241,0.03);}
+        .ni-ico2{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;}
+        .ni-title{font-size:11px;font-weight:600;color:white;margin-bottom:1px;}
+        .ni-desc{font-size:10px;color:rgba(255,255,255,0.32);}
+        .ni-time{font-size:9px;color:rgba(255,255,255,0.18);margin-top:2px;}
+        table{width:100%;border-collapse:collapse;font-size:11px;}
+        th{background:rgba(255,255,255,0.02);padding:8px 10px;text-align:left;color:rgba(255,255,255,0.2);font-weight:500;border-bottom:1px solid rgba(255,255,255,0.04);font-size:9px;text-transform:uppercase;letter-spacing:0.5px;}
+        td{padding:8px 10px;border-bottom:1px solid rgba(255,255,255,0.03);color:rgba(255,255,255,0.55);}
+        tr:hover td{background:rgba(255,255,255,0.015);}
+        .bdg{padding:2px 7px;border-radius:20px;font-size:9px;font-weight:600;}
+        .bap{background:rgba(16,185,129,0.12);color:#34d399;}
+        .brj{background:rgba(239,68,68,0.12);color:#f87171;}
+        .brv{background:rgba(245,158,11,0.12);color:#fbbf24;}
+        .abt{padding:3px 8px;border:none;border-radius:5px;font-size:9px;cursor:pointer;font-weight:600;margin-right:2px;font-family:'Inter',sans-serif;}
+        .aap{background:rgba(16,185,129,0.15);color:#34d399;border:1px solid rgba(16,185,129,0.2);}
+        .arj{background:rgba(239,68,68,0.15);color:#f87171;border:1px solid rgba(239,68,68,0.2);}
+        .sc2{background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.05);border-radius:8px;padding:10px;margin-bottom:7px;}
+        .st2{font-size:10px;font-weight:600;color:rgba(255,255,255,0.3);margin-bottom:2px;}
+        .sv2{font-size:15px;font-weight:700;color:white;}
+        .er{background:rgba(99,102,241,0.07);border:1px solid rgba(99,102,241,0.16);border-radius:10px;padding:14px;text-align:center;margin-top:12px;}
+        .ea{font-size:26px;font-weight:800;color:#a5b4fc;letter-spacing:-1px;}
+        .eb{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:10px;}
+        .ebx{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.05);border-radius:7px;padding:8px;text-align:center;}
+        .ebv{font-size:11px;font-weight:700;color:white;}
+        .ebl{font-size:9px;color:rgba(255,255,255,0.22);margin-top:1px;}
+        .plan-card{border-radius:10px;padding:14px;border:1px solid rgba(255,255,255,0.06);background:rgba(255,255,255,0.02);transition:all 0.2s;cursor:pointer;}
+        .plan-card.best{border-color:rgba(16,185,129,0.35);background:rgba(16,185,129,0.06);}
+        .plan-badge{font-size:9px;padding:2px 7px;border-radius:20px;font-weight:700;margin-bottom:7px;display:inline-block;}
+        .plan-emi{font-size:20px;font-weight:800;color:white;}
+        .plan-detail{font-size:10px;color:rgba(255,255,255,0.3);margin-top:3px;}
+        /* SEARCH/FILTER */
+        .admin-filters{display:flex;gap:8px;margin-bottom:12px;}
+        .af-input{padding:7px 11px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);border-radius:7px;font-size:11px;color:white;outline:none;font-family:'Inter',sans-serif;min-width:160px;}
+        .af-input::placeholder{color:rgba(255,255,255,0.2);}
+        .af-input:focus{border-color:rgba(99,102,241,0.4);}
+        /* SPENDING INPUT */
+        .spend-input-card{background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.05);border-radius:11px;padding:18px;margin-bottom:14px;}
+        .warning-box{background:rgba(239,68,68,0.07);border:1px solid rgba(239,68,68,0.2);border-radius:9px;padding:11px 14px;font-size:11px;color:#f87171;display:flex;align-items:center;gap:7px;margin-top:10px;}
+        ::-webkit-scrollbar{width:3px;}
+        ::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.07);border-radius:2px;}
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <div class="logo-wrap">
+        <div class="logo-row">
+            <div class="logo-ico">💳</div>
+            <div class="logo-txt"><h2>SmartCredit</h2><p>AI Banking Platform</p></div>
+        </div>
+    </div>
+    <div class="user-wrap">
+        <div class="av" id="uav">N</div>
+        <div>
+            <div class="un" id="unm">Loading...</div>
+            <div class="ur ru" id="url">User</div>
+            <div class="bt bnw" id="userBadge">✨ NEW MEMBER</div>
+        </div>
+    </div>
+    <div class="nav-wrap" id="userNav">
+        <div class="nlbl">Banking</div>
+        <div class="ni active" onclick="showPage('dashboard',this)"><span class="nico">📊</span><span data-key="dashboard">Dashboard</span></div>
+        <div class="ni" onclick="showPage('account',this)"><span class="nico">🏦</span><span>My Account</span></div>
+        <div class="ni" onclick="showPage('offers',this)"><span class="nico">🎁</span><span>Pre-Approved Offers</span></div>
+        <div class="ni" onclick="showPage('emitracker',this)"><span class="nico">💳</span><span>EMI Tracker</span></div>
+        <div class="nlbl">Loans</div>
+        <div class="ni" onclick="showPage('apply',this)"><span class="nico">📋</span><span>Apply for Loan</span></div>
+        <div class="ni" onclick="showPage('simulator',this)"><span class="nico">🧪</span><span>Simulator</span></div>
+        <div class="ni" onclick="showPage('compare',this)"><span class="nico">⚖️</span><span>Compare Loans</span></div>
+        <div class="ni" onclick="showPage('emicalc',this)"><span class="nico">🧮</span><span>EMI Calculator</span></div>
+        <div class="nlbl">Insights</div>
+        <div class="ni" onclick="showPage('spending',this)"><span class="nico">💰</span><span>Spending Analyzer</span></div>
+        <div class="ni" onclick="showPage('health',this)"><span class="nico">💚</span><span>Financial Health</span></div>
+        <div class="ni" onclick="showPage('notifications',this)"><span class="nico">🔔</span><span>Notifications</span><span class="nb" id="nbc" style="display:none">0</span></div>
+        <div class="ni" onclick="showPage('history',this)"><span class="nico">📁</span><span>Loan History</span></div>
+    </div>
+    <div class="nav-wrap" id="adminNav" style="display:none">
+        <div class="nlbl">Admin</div>
+        <div class="ni active" onclick="showPage('admin',this)"><span class="nico">👑</span><span>Overview</span></div>
+        <div class="ni" onclick="showPage('adminApps',this)"><span class="nico">📁</span><span>Applications</span></div>
+        <div class="ni" onclick="showPage('adminFraud',this)"><span class="nico">⚠️</span><span>Fraud Alerts</span></div>
+    </div>
+    <div class="foot">
+        <div class="lt">Language</div>
+        <div class="lr">
+            <button class="lb active" onclick="setLang('en')">EN</button>
+            <button class="lb" onclick="setLang('hi')">हिं</button>
+            <button class="lb" onclick="setLang('mr')">मर</button>
+        </div>
+        <div class="lo" onclick="logout()">🚪 <span>Logout</span></div>
+    </div>
+</div>
+
+<div class="main">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+        <div class="topbar"><div class="tbl"><h1 id="dashTitle">Welcome! 👋</h1><p>Your financial overview</p></div><div class="tbr"><div class="bon">🟢 Online</div></div></div>
+        <div class="sg">
+            <div class="sc" style="--a:linear-gradient(90deg,#6366f1,#8b5cf6);--ab:rgba(99,102,241,0.12)"><div class="sct"><div class="sco">📁</div></div><div class="sn" id="totalApps">0</div><div class="sl2">Applications</div></div>
+            <div class="sc" style="--a:linear-gradient(90deg,#10b981,#34d399);--ab:rgba(16,185,129,0.12)"><div class="sct"><div class="sco">✅</div></div><div class="sn" id="approvedCount">0</div><div class="sl2">Approved</div></div>
+            <div class="sc" style="--a:linear-gradient(90deg,#ef4444,#f87171);--ab:rgba(239,68,68,0.12)"><div class="sct"><div class="sco">❌</div></div><div class="sn" id="rejectedCount">0</div><div class="sl2">Rejected</div></div>
+            <div class="sc" style="--a:linear-gradient(90deg,#f59e0b,#fbbf24);--ab:rgba(245,158,11,0.12)"><div class="sct"><div class="sco">⏳</div></div><div class="sn" id="reviewCount">0</div><div class="sl2">Under Review</div></div>
+        </div>
+
+        <div id="decisionSection" style="display:none">
+            <div class="credit-limit-card">
+                <div class="cl-label">Your AI Credit Limit</div>
+                <div class="cl-amount" id="creditLimitAmt">₹0</div>
+                <div class="cl-sub">Based on income, DTI ratio, and risk profile</div>
+                <div class="cl-bar-wrap">
+                    <div class="cl-bar-label"><span>Used: <span id="clUsed">₹0</span></span><span>Available: <span id="clAvail">₹0</span></span></div>
+                    <div class="cl-bar"><div class="cl-fill" id="clBar" style="width:30%"></div></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="ch"><div class="ct">🗺️ Application Journey</div><span id="tlStatus" style="font-size:10px;color:rgba(255,255,255,0.25)"></span></div>
+                <div class="tl">
+                    <div class="ts"><div class="td done">✓</div><div class="tl2 dl">Applied</div></div>
+                    <div class="ts"><div class="td done">✓</div><div class="tl2 dl">Analysis</div></div>
+                    <div class="ts"><div class="td done">✓</div><div class="tl2 dl">AI Review</div></div>
+                    <div class="ts"><div class="td done">✓</div><div class="tl2 dl">Decision</div></div>
+                    <div class="ts"><div class="td" id="disDot">🏦</div><div class="tl2" id="disLabel">Disbursed</div></div>
+                </div>
+            </div>
+
+            <div class="g2">
+                <div>
+                    <div class="card">
+                        <div class="ch"><div class="ct">🎯 Latest Decision</div><div id="adminUpd" style="display:none;font-size:9px;background:rgba(16,185,129,0.1);color:#34d399;padding:2px 7px;border-radius:20px;">✓ Admin Updated</div></div>
+                        <div class="db" id="decisionBox"><div class="dt" id="decisionText"></div><div class="ds" id="reasonText"></div></div>
+                        <div id="fraudWarn" style="display:none" class="fw">⚠️ <span><strong>Suspicious Application</strong> — Manual verification required.</span></div>
+                        <div class="mr">
+                            <div class="mb"><div class="mv" id="riskScore">-</div><div class="ml2">Risk Score</div></div>
+                            <div class="mb"><div class="mv" id="dtiRatio">-</div><div class="ml2">DTI Ratio</div></div>
+                            <div class="mb"><div class="mv" id="emiValue">-</div><div class="ml2">Monthly EMI</div></div>
+                        </div>
+                        <div class="em2">
+                            <div class="mb"><div class="mv" id="riskCat" style="font-size:11px">-</div><div class="ml2">Risk Category</div></div>
+                            <div class="mb"><div class="mv" id="aiCredit">-</div><div class="ml2">AI Credit Score</div></div>
+                        </div>
+                        <div id="recBox" style="display:none" class="rb">💡 <strong>Recommendation:</strong> <span id="recText"></span></div>
+                        <button class="btn bg2 bfull" style="margin-top:10px" onclick="downloadPDF()">📄 Download Full Report</button>
+                    </div>
+                    <div id="rejSection" style="display:none">
+                        <div class="ab2 ar"><div class="at2">❌ Why rejected?</div><div id="rejReasons"></div></div>
+                        <div class="ab2 ag"><div class="at2">💡 How to improve</div><div id="impTips"></div></div>
+                    </div>
+                    <div id="appSection" style="display:none">
+                        <div class="ab2 ag"><div class="at2">🎉 Next steps:</div><div class="ti">✅ <span>Our team will contact you within 24 hours</span></div><div class="ti">📋 <span>Keep documents ready: Aadhar, PAN, salary slips</span></div><div class="ti">🏦 <span>Amount disbursed within 3-5 business days</span></div></div>
+                    </div>
+                </div>
+                <div>
+                    <!-- WEIGHTED CREDIT SCORE METER -->
+                    <div class="score-meter">
+                        <div class="score-display">
+                            <div class="score-num" id="scoreNum" style="color:#a5b4fc">-</div>
+                            <div class="score-range">out of 900 (CIBIL scale)</div>
+                        </div>
+                        <div class="score-bar-wrap">
+                            <div class="score-gradient"></div>
+                            <div class="score-indicator" id="scoreIndicator" style="left:0%"></div>
+                        </div>
+                        <div class="score-labels"><span>300 Poor</span><span>550 Fair</span><span>700 Good</span><span>900 Excellent</span></div>
+                        <div style="margin-top:10px;font-size:10px;font-weight:600;color:rgba(255,255,255,0.25);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px">Weighted Score Breakdown</div>
+                        <div class="weight-grid" id="weightGrid"></div>
+                    </div>
+                    <div class="card">
+                        <div class="ch"><div class="ct">📈 Risk Breakdown</div></div>
+                        <div class="pi"><div class="ph"><span>Risk Score</span><span id="riskPct">-</span></div><div class="pt"><div class="pf pb2" id="riskBar" style="width:0%"></div></div></div>
+                        <div class="pi"><div class="ph"><span>DTI Ratio</span><span id="dtiPct">-</span></div><div class="pt"><div class="pf po" id="dtiBar" style="width:0%"></div></div></div>
+                        <div class="pi"><div class="ph"><span>LTI Ratio</span><span id="ltiPct">-</span></div><div class="pt"><div class="pf pg" id="ltiBar" style="width:0%"></div></div></div>
+                        <canvas id="pieChart" height="130" style="margin-top:10px"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="g2">
+            <div class="card"><div class="ch"><div class="ct">🍩 Decision Distribution</div></div><canvas id="mainPie" height="180"></canvas></div>
+            <div class="card"><div class="ch"><div class="ct">📋 Recent Applications</div></div><div id="recentHist"><p style="color:rgba(255,255,255,0.13);text-align:center;padding:16px;font-size:10px">No applications yet</p></div></div>
+        </div>
+    </div>
+
+    <!-- MY ACCOUNT -->
+    <div class="page" id="page-account">
+        <div class="topbar"><div class="tbl"><h1>🏦 My Loan Account</h1><p>Active loan details</p></div></div>
+        <div id="noAcct"><div class="card" style="text-align:center;padding:35px"><div style="font-size:40px;margin-bottom:12px">🏦</div><div style="font-size:15px;font-weight:700;color:white;margin-bottom:7px">No Active Account</div><div style="font-size:12px;color:rgba(255,255,255,0.28);margin-bottom:16px">Apply for a loan to get your account</div><button class="btn bp" onclick="showPage('apply',null)">Apply Now →</button></div></div>
+        <div id="acctDetails" style="display:none">
+            <div class="account-card">
+                <div class="acc-badge">✓ ACTIVE LOAN ACCOUNT</div>
+                <div class="acc-number" id="accNum">SC0000000000</div>
+                <div style="font-size:10px;color:rgba(255,255,255,0.28);margin-top:2px">Loan Account Number</div>
+                <div class="acc-grid">
+                    <div class="acc-item"><div class="acc-val" id="accAmt">₹0</div><div class="acc-lbl">Loan Amount</div></div>
+                    <div class="acc-item"><div class="acc-val" id="accEmi">₹0</div><div class="acc-lbl">Monthly EMI</div></div>
+                    <div class="acc-item"><div class="acc-val" id="accStat" style="color:#fbbf24">PROCESSING</div><div class="acc-lbl">Status</div></div>
+                </div>
+            </div>
+            <div class="g2">
+                <div class="card">
+                    <div class="ch"><div class="ct">📊 Loan Details</div></div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px">
+                        <div class="mb"><div class="mv" id="accPurp">-</div><div class="ml2">Purpose</div></div>
+                        <div class="mb"><div class="mv" id="accDec" style="color:#34d399">APPROVED</div><div class="ml2">Decision</div></div>
+                        <div class="mb"><div class="mv" id="accCS">-</div><div class="ml2">AI Credit</div></div>
+                        <div class="mb"><div class="mv" id="accDTI">-</div><div class="ml2">DTI Ratio</div></div>
+                    </div>
+                    <div style="margin-top:10px"><div class="ph"><span>Repayment Progress</span><span id="repPct">0%</span></div><div class="pt" style="height:6px"><div class="pf pb2" id="repBar" style="width:0%"></div></div></div>
+                </div>
+                <div class="card">
+                    <div class="ch"><div class="ct">🗓️ Disbursement Timeline</div></div>
+                    <div style="display:flex;flex-direction:column;gap:9px">
+                        <div style="display:flex;gap:10px;align-items:center"><div style="width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#8b5cf6);display:flex;align-items:center;justify-content:center;font-size:9px;flex-shrink:0">✓</div><div><div style="font-size:11px;font-weight:600;color:white">Application Submitted</div><div style="font-size:9px;color:rgba(255,255,255,0.28)" id="appDt">-</div></div></div>
+                        <div style="display:flex;gap:10px;align-items:center"><div style="width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,#10b981,#34d399);display:flex;align-items:center;justify-content:center;font-size:9px;flex-shrink:0">✓</div><div><div style="font-size:11px;font-weight:600;color:white">AI Assessment Completed</div><div style="font-size:9px;color:rgba(255,255,255,0.28)">Instant processing</div></div></div>
+                        <div style="display:flex;gap:10px;align-items:center"><div style="width:24px;height:24px;border-radius:50%;background:rgba(245,158,11,0.15);border:2px solid #f59e0b;display:flex;align-items:center;justify-content:center;font-size:9px;flex-shrink:0">⏳</div><div><div style="font-size:11px;font-weight:600;color:white">Loan Disbursement</div><div style="font-size:9px;color:rgba(255,255,255,0.28)">3-5 business days</div></div></div>
+                        <div style="display:flex;gap:10px;align-items:center"><div style="width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);display:flex;align-items:center;justify-content:center;font-size:9px;flex-shrink:0">💳</div><div><div style="font-size:11px;font-weight:600;color:rgba(255,255,255,0.38)">First EMI Due</div><div style="font-size:9px;color:rgba(255,255,255,0.22)" id="firstEmi">After disbursement</div></div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PRE-APPROVED OFFERS -->
+    <div class="page" id="page-offers">
+        <div class="topbar"><div class="tbl"><h1>🎁 Pre-Approved Offers</h1><p>Exclusive offers based on your profile</p></div></div>
+        <div id="offersContent"></div>
+    </div>
+
+    <!-- EMI TRACKER — REAL DB DATA -->
+    <div class="page" id="page-emitracker">
+        <div class="topbar"><div class="tbl"><h1>💳 EMI Tracker</h1><p>Real payment schedule from database</p></div><div class="tbr"><button class="btn bp" onclick="loadEmiTracker()" style="font-size:10px;padding:6px 12px">🔄 Refresh</button></div></div>
+        <div id="noEmi"><div class="card" style="text-align:center;padding:35px"><div style="font-size:40px;margin-bottom:12px">💳</div><div style="font-size:15px;font-weight:700;color:white;margin-bottom:7px">No EMI Schedule</div><div style="font-size:12px;color:rgba(255,255,255,0.28);margin-bottom:16px">Get a loan approved to see your EMI schedule</div><button class="btn bp" onclick="showPage('apply',null)">Apply Now →</button></div></div>
+        <div id="emiContent" style="display:none">
+            <div class="sg">
+                <div class="sc" style="--a:linear-gradient(90deg,#6366f1,#8b5cf6);--ab:rgba(99,102,241,0.12)"><div class="sct"><div class="sco">💳</div></div><div class="sn" id="et-emi">₹0</div><div class="sl2">Monthly EMI</div></div>
+                <div class="sc" style="--a:linear-gradient(90deg,#10b981,#34d399);--ab:rgba(16,185,129,0.12)"><div class="sct"><div class="sco">✅</div></div><div class="sn" id="et-paid">0</div><div class="sl2">Paid</div></div>
+                <div class="sc" style="--a:linear-gradient(90deg,#f59e0b,#fbbf24);--ab:rgba(245,158,11,0.12)"><div class="sct"><div class="sco">⚡</div></div><div class="sn" id="et-due">0</div><div class="sl2">Due / Overdue</div></div>
+                <div class="sc" style="--a:linear-gradient(90deg,#a855f7,#c084fc);--ab:rgba(168,85,247,0.12)"><div class="sct"><div class="sco">📅</div></div><div class="sn" id="et-rem">0</div><div class="sl2">Remaining</div></div>
+            </div>
+            <div class="card">
+                <div class="ch"><div class="ct">📋 EMI Schedule</div><span style="font-size:10px;color:rgba(255,255,255,0.25)">Click "Mark Paid" to update payment status</span></div>
+                <table class="emi-table">
+                    <thead><tr><th>#</th><th>Due Date</th><th>EMI</th><th>Principal</th><th>Interest</th><th>Balance</th><th>Late Fee</th><th>Status</th><th>Action</th></tr></thead>
+                    <tbody id="emiSched"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- APPLY -->
+    <div class="page" id="page-apply">
+        <div class="topbar"><div class="tbl"><h1>📋 Apply for Loan</h1><p>AI auto-calculates your credit score</p></div></div>
+        <div class="ib2">💡 Our AI uses a <strong style="color:#a5b4fc">weighted scoring model</strong> (Income 40% + Debt 30% + Employment 20% + Loan 10%) to compute your credit score. No manual entry needed!</div>
+        <div class="card">
+            <div class="fs"><div class="fst">💰 Loan Details</div><div class="fr"><div class="fg"><label>LOAN AMOUNT (₹)</label><input type="number" id="loanAmount" placeholder="e.g. 500000"></div><div class="fg"><label>PURPOSE</label><select id="loanPurpose"><option value="home">🏠 Home</option><option value="education">🎓 Education</option><option value="business">💼 Business</option><option value="personal">👤 Personal</option><option value="vehicle">🚗 Vehicle</option><option value="medical">🏥 Medical</option></select></div></div></div>
+            <div class="fs"><div class="fst">💼 Financial Info</div><div class="fr"><div class="fg"><label>ANNUAL INCOME (₹)</label><input type="number" id="annualIncome" placeholder="e.g. 600000"></div><div class="fg"><label>MONTHLY DEBT (₹)</label><input type="number" id="monthlyDebt" placeholder="e.g. 5000"></div></div></div>
+            <div class="fs"><div class="fst">👔 Employment</div><div class="fr"><div class="fg"><label>EMPLOYMENT STATUS</label><select id="empStatus"><option value="employed">✅ Employed</option><option value="self-employed">💡 Self Employed</option><option value="part-time">⏰ Part-time</option><option value="unemployed">❌ Unemployed</option></select></div><div class="fg"><label>AI CREDIT SCORE</label><div class="ai-box">🤖 <strong style="color:#34d399">Auto-calculated</strong> using weighted model: Income(40%) + Debt(30%) + Employment(20%) + Loan(10%)</div></div></div></div>
+            <button class="btn bp bfull" id="applyBtn" onclick="applyLoan()">🤖 Get AI Assessment →</button>
+        </div>
+    </div>
+
+    <!-- SIMULATOR -->
+    <div class="page" id="page-simulator">
+        <div class="topbar"><div class="tbl"><h1>🧪 Simulator</h1><p>Predict before applying</p></div></div>
+        <div class="g2">
+            <div class="card">
+                <div class="ch"><div class="ct">⚙️ Parameters</div></div>
+                <div class="sg2"><div class="sh2"><span class="slbl">💰 Loan Amount</span><span class="sval" id="slv1">₹5,00,000</span></div><input type="range" id="sl1" min="50000" max="5000000" step="50000" value="500000" oninput="uSim('sl1','slv1','₹',true)"></div>
+                <div class="sg2"><div class="sh2"><span class="slbl">💼 Annual Income</span><span class="sval" id="slv2">₹6,00,000</span></div><input type="range" id="sl2" min="100000" max="5000000" step="50000" value="600000" oninput="uSim('sl2','slv2','₹',true)"></div>
+                <div class="sg2"><div class="sh2"><span class="slbl">📊 Monthly Debt</span><span class="sval" id="slv3">₹5,000</span></div><input type="range" id="sl3" min="0" max="100000" step="1000" value="5000" oninput="uSim('sl3','slv3','₹',true)"></div>
+                <div class="fg"><label>EMPLOYMENT</label><select id="sEmp"><option value="employed">✅ Employed</option><option value="self-employed">💡 Self Employed</option><option value="unemployed">❌ Unemployed</option></select></div>
+                <div class="fg"><label>PURPOSE</label><select id="sPurpose"><option value="home">🏠 Home</option><option value="education">🎓 Education</option><option value="business">💼 Business</option><option value="personal">👤 Personal</option></select></div>
+                <button class="btn bp bfull" id="simBtn" onclick="runSim()">🔮 Predict Outcome</button>
+            </div>
+            <div class="card">
+                <div class="ch"><div class="ct">📊 Result</div></div>
+                <div id="simDef" style="text-align:center;padding:40px 20px;color:rgba(255,255,255,0.13)"><div style="font-size:38px;margin-bottom:9px">🔮</div><p style="font-size:10px">Adjust and click Predict</p></div>
+                <div id="simRes" style="display:none">
+                    <div class="db" id="simBox"><div class="dt" id="simDt"></div><div class="ds" id="simDm"></div></div>
+                    <div id="simFraud" style="display:none" class="fw">⚠️ Suspicious inputs detected</div>
+                    <div id="simCL" style="display:none;background:linear-gradient(135deg,rgba(99,102,241,0.1),rgba(139,92,246,0.1));border:1px solid rgba(99,102,241,0.2);border-radius:9px;padding:11px;margin:8px 0;text-align:center"><div style="font-size:10px;color:rgba(255,255,255,0.3);margin-bottom:3px">Predicted Credit Limit</div><div style="font-size:20px;font-weight:800;color:#a5b4fc" id="simCLVal">₹0</div></div>
+                    <div style="margin:9px 0"><div style="display:flex;justify-content:space-between;font-size:10px;color:rgba(255,255,255,0.28);margin-bottom:4px"><span>Risk Score</span><span id="simSV" style="color:#a5b4fc"></span></div><div class="str2"><div class="stf" id="simSF" style="width:0%"></div></div></div>
+                    <div class="mr">
+                        <div class="mb"><div class="mv" id="simDti"></div><div class="ml2">DTI</div></div>
+                        <div class="mb"><div class="mv" id="simEmi"></div><div class="ml2">EMI</div></div>
+                        <div class="mb"><div class="mv" id="simCS"></div><div class="ml2">AI Credit</div></div>
+                    </div>
+                    <div class="em2">
+                        <div class="mb"><div class="mv" id="simRC" style="font-size:10px">-</div><div class="ml2">Risk Cat</div></div>
+                        <div class="mb"><div class="mv" id="simLti"></div><div class="ml2">LTI</div></div>
+                    </div>
+                    <div style="margin-top:10px"><div style="font-size:10px;font-weight:600;color:rgba(255,255,255,0.28);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px">📊 Smart EMI Plans</div>
+                        <div class="g3">
+                            <div class="plan-card"><span class="plan-badge" style="background:rgba(239,68,68,0.15);color:#f87171">Fastest</span><div class="plan-emi" id="p3yr">₹0</div><div class="plan-detail">3yr • 12%</div></div>
+                            <div class="plan-card best"><span class="plan-badge" style="background:rgba(16,185,129,0.15);color:#34d399">⭐ Best</span><div class="plan-emi" id="p5yr">₹0</div><div class="plan-detail">5yr • 10%</div></div>
+                            <div class="plan-card"><span class="plan-badge" style="background:rgba(99,102,241,0.15);color:#a5b4fc">Lowest</span><div class="plan-emi" id="p7yr">₹0</div><div class="plan-detail">7yr • 15%</div></div>
+                        </div></div>
+                    <div id="simRec" style="display:none" class="rb">💡 <span id="simRecT"></span></div>
+                    <div class="ab2 ag" id="simTips" style="margin-top:9px"></div>
+                    <button class="btn bp bfull" id="simApply" onclick="showPage('apply',null)" style="margin-top:7px;display:none">✅ Apply Now →</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- COMPARE -->
+    <div class="page" id="page-compare">
+        <div class="topbar"><div class="tbl"><h1>⚖️ Compare Loans</h1><p>Side-by-side comparison</p></div></div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
+            <div style="background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.05);border-radius:10px;padding:14px" id="cc1">
+                <div style="text-align:center;margin-bottom:12px"><div style="font-size:12px;font-weight:700;color:white">Option A</div></div>
+                <div class="fg"><label>AMOUNT (₹)</label><input type="number" id="c1a" placeholder="500000" oninput="cmpLoans()"></div>
+                <div class="fg"><label>INCOME (₹)</label><input type="number" id="c1i" placeholder="600000" oninput="cmpLoans()"></div>
+                <div class="fg"><label>DEBT (₹)</label><input type="number" id="c1d" placeholder="5000" oninput="cmpLoans()"></div>
+                <div class="fg"><label>EMPLOYMENT</label><select id="c1e" onchange="cmpLoans()"><option value="employed">✅ Employed</option><option value="self-employed">💡 Self Employed</option><option value="unemployed">❌ Unemployed</option></select></div>
+                <div id="cr1"></div>
+            </div>
+            <div style="background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.05);border-radius:10px;padding:14px" id="cc2">
+                <div style="text-align:center;margin-bottom:12px"><div style="font-size:12px;font-weight:700;color:white">Option B</div></div>
+                <div class="fg"><label>AMOUNT (₹)</label><input type="number" id="c2a" placeholder="300000" oninput="cmpLoans()"></div>
+                <div class="fg"><label>INCOME (₹)</label><input type="number" id="c2i" placeholder="600000" oninput="cmpLoans()"></div>
+                <div class="fg"><label>DEBT (₹)</label><input type="number" id="c2d" placeholder="2000" oninput="cmpLoans()"></div>
+                <div class="fg"><label>EMPLOYMENT</label><select id="c2e" onchange="cmpLoans()"><option value="employed">✅ Employed</option><option value="self-employed">💡 Self Employed</option><option value="unemployed">❌ Unemployed</option></select></div>
+                <div id="cr2"></div>
+            </div>
+            <div style="background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.05);border-radius:10px;padding:14px" id="cc3">
+                <div style="text-align:center;margin-bottom:12px"><div style="font-size:12px;font-weight:700;color:white">Option C</div></div>
+                <div class="fg"><label>AMOUNT (₹)</label><input type="number" id="c3a" placeholder="200000" oninput="cmpLoans()"></div>
+                <div class="fg"><label>INCOME (₹)</label><input type="number" id="c3i" placeholder="600000" oninput="cmpLoans()"></div>
+                <div class="fg"><label>DEBT (₹)</label><input type="number" id="c3d" placeholder="1000" oninput="cmpLoans()"></div>
+                <div class="fg"><label>EMPLOYMENT</label><select id="c3e" onchange="cmpLoans()"><option value="employed">✅ Employed</option><option value="self-employed">💡 Self Employed</option><option value="unemployed">❌ Unemployed</option></select></div>
+                <div id="cr3"></div>
+            </div>
+        </div>
+        <div id="cmpSum" style="display:none;margin-top:12px"><div class="card"><div class="ch"><div class="ct">🏆 Best Option</div></div><div id="cmpBest"></div></div></div>
+    </div>
+
+    <!-- EMI CALCULATOR -->
+    <div class="page" id="page-emicalc">
+        <div class="topbar"><div class="tbl"><h1>🧮 EMI Calculator</h1><p>Calculate exact monthly instalments</p></div></div>
+        <div class="g2">
+            <div class="card">
+                <div class="ch"><div class="ct">⚙️ Parameters</div></div>
+                <div class="sg2"><div class="sh2"><span class="slbl">💰 Loan Amount</span><span class="sval" id="elv">₹5,00,000</span></div><input type="range" id="eLoan" min="50000" max="10000000" step="50000" value="500000" oninput="calcEMI()"></div>
+                <div class="sg2"><div class="sh2"><span class="slbl">📅 Tenure</span><span class="sval" id="etv">5 years</span></div><input type="range" id="eTenure" min="1" max="30" step="1" value="5" oninput="calcEMI()"><div style="display:flex;justify-content:space-between;font-size:9px;color:rgba(255,255,255,0.15);margin-top:2px"><span>1yr</span><span>30yr</span></div></div>
+                <div class="sg2"><div class="sh2"><span class="slbl">💹 Interest Rate</span><span class="sval" id="erv">10%</span></div><input type="range" id="eRate" min="5" max="25" step="0.5" value="10" oninput="calcEMI()"><div style="display:flex;justify-content:space-between;font-size:9px;color:rgba(255,255,255,0.15);margin-top:2px"><span>5%</span><span>25%</span></div></div>
+                <div style="background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.05);border-radius:9px;padding:12px;margin-top:8px"><div style="font-size:10px;color:rgba(255,255,255,0.25);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px">Rate Guide</div><div style="font-size:10px;display:flex;flex-direction:column;gap:4px"><div style="display:flex;justify-content:space-between;color:rgba(255,255,255,0.3)"><span>🏠 Home</span><span style="color:#34d399">7-9%</span></div><div style="display:flex;justify-content:space-between;color:rgba(255,255,255,0.3)"><span>🚗 Vehicle</span><span style="color:#a5b4fc">9-12%</span></div><div style="display:flex;justify-content:space-between;color:rgba(255,255,255,0.3)"><span>🎓 Education</span><span style="color:#fbbf24">8-11%</span></div><div style="display:flex;justify-content:space-between;color:rgba(255,255,255,0.3)"><span>👤 Personal</span><span style="color:#f87171">12-20%</span></div></div></div>
+            </div>
+            <div class="card">
+                <div class="ch"><div class="ct">📊 Result</div></div>
+                <div class="er"><div style="font-size:10px;color:rgba(255,255,255,0.25);margin-bottom:2px">Monthly EMI</div><div class="ea" id="emiRes">₹0</div><div style="font-size:10px;color:rgba(255,255,255,0.25);margin-top:2px">for <span id="emiTT">5 years</span></div></div>
+                <div class="eb"><div class="ebx"><div class="ebv" id="emiP" style="color:#a5b4fc">₹0</div><div class="ebl">Principal</div></div><div class="ebx"><div class="ebv" id="emiI" style="color:#f97316">₹0</div><div class="ebl">Interest</div></div><div class="ebx"><div class="ebv" id="emiT" style="color:#34d399">₹0</div><div class="ebl">Total</div></div></div>
+                <canvas id="emiPie" height="140" style="margin-top:12px"></canvas>
+                <div style="margin-top:12px"><div style="font-size:10px;font-weight:600;color:rgba(255,255,255,0.25);margin-bottom:7px;text-transform:uppercase;letter-spacing:0.5px">⭐ Smart Plans</div><div class="g3" id="smartPlans"></div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SPENDING ANALYZER — USER INPUT BASED -->
+    <div class="page" id="page-spending">
+        <div class="topbar"><div class="tbl"><h1>💰 Spending Analyzer</h1><p>Enter your real expenses for analysis</p></div></div>
+        <div class="g2">
+            <div class="spend-input-card">
+                <div class="ch"><div class="ct">📝 Enter Your Monthly Expenses</div><button class="btn bp" onclick="saveSpending()" style="font-size:10px;padding:6px 12px">💾 Save & Analyze</button></div>
+                <div class="fr">
+                    <div class="fg"><label>🏠 RENT / HOUSING (₹)</label><input type="number" id="sp-rent" placeholder="e.g. 15000"></div>
+                    <div class="fg"><label>🍔 FOOD & GROCERIES (₹)</label><input type="number" id="sp-food" placeholder="e.g. 8000"></div>
+                    <div class="fg"><label>🚗 TRANSPORT (₹)</label><input type="number" id="sp-transport" placeholder="e.g. 3000"></div>
+                    <div class="fg"><label>🛒 MISC / OTHERS (₹)</label><input type="number" id="sp-misc" placeholder="e.g. 5000"></div>
+                </div>
+                <div id="spendWarning" style="display:none" class="warning-box">⚠️ <span id="spendWarningText">You are overspending!</span></div>
+            </div>
+            <div class="card" id="spendResult" style="display:none">
+                <div class="ch"><div class="ct">📊 Your Expense Breakdown</div></div>
+                <canvas id="spendPie" height="200"></canvas>
+            </div>
+        </div>
+        <div id="spendDetails" style="display:none">
+            <div class="sg" style="grid-template-columns:repeat(3,1fr)">
+                <div class="sc" style="--a:linear-gradient(90deg,#10b981,#34d399);--ab:rgba(16,185,129,0.12)"><div class="sct"><div class="sco">💰</div></div><div class="sn" id="sp-income">₹0</div><div class="sl2">Monthly Income</div></div>
+                <div class="sc" style="--a:linear-gradient(90deg,#ef4444,#f87171);--ab:rgba(239,68,68,0.12)"><div class="sct"><div class="sco">💸</div></div><div class="sn" id="sp-total">₹0</div><div class="sl2">Total Expenses</div></div>
+                <div class="sc" style="--a:linear-gradient(90deg,#6366f1,#8b5cf6);--ab:rgba(99,102,241,0.12)"><div class="sct"><div class="sco">🏦</div></div><div class="sn" id="sp-savings">₹0</div><div class="sl2">Net Savings</div></div>
+            </div>
+            <div class="card">
+                <div class="ch"><div class="ct">📈 Category Analysis</div></div>
+                <div id="spendCatList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FINANCIAL HEALTH -->
+    <div class="page" id="page-health">
+        <div class="topbar"><div class="tbl"><h1>💚 Financial Health</h1><p>Overall wellness score</p></div></div>
+        <div class="g2">
+            <div class="card" style="text-align:center">
+                <div class="ch" style="justify-content:center"><div class="ct">Health Score</div></div>
+                <div style="width:110px;height:110px;position:relative;margin:0 auto 12px">
+                    <svg width="110" height="110" viewBox="0 0 110 110"><circle cx="55" cy="55" r="46" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="9"/><circle cx="55" cy="55" r="46" fill="none" stroke="url(#hg)" stroke-width="9" stroke-linecap="round" stroke-dasharray="289" id="healthRing" stroke-dashoffset="289"/><defs><linearGradient id="hg" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" style="stop-color:#6366f1"/><stop offset="100%" style="stop-color:#34d399"/></linearGradient></defs></svg>
+                    <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center"><div style="font-size:20px;font-weight:800;color:white" id="healthNum">-</div><div style="font-size:9px;color:rgba(255,255,255,0.25)">/ 100</div></div>
+                </div>
+                <div id="healthLbl" style="font-size:13px;font-weight:700;margin-bottom:5px">-</div>
+                <div id="healthDesc" style="font-size:10px;color:rgba(255,255,255,0.28);line-height:1.6;max-width:240px;margin:0 auto"></div>
+            </div>
+            <div class="card">
+                <div class="ch"><div class="ct">📊 Factors</div></div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px" id="healthFactors"></div>
+                <div style="margin-top:12px"><div style="font-size:10px;font-weight:600;color:rgba(255,255,255,0.25);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px">Personalized Advice</div><div id="healthAdvice" style="font-size:10px;color:rgba(255,255,255,0.32);line-height:1.8"></div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- NOTIFICATIONS — REAL EVENTS ONLY -->
+    <div class="page" id="page-notifications">
+        <div class="topbar"><div class="tbl"><h1>🔔 Notifications</h1><p>Real alerts from your loan activity</p></div><div class="tbr"><button class="btn bp" onclick="clearNotifs()" style="font-size:10px;padding:6px 12px">Mark all read</button></div></div>
+        <div class="card" style="padding:0">
+            <div id="notifList">
+                <div style="text-align:center;padding:40px;color:rgba(255,255,255,0.2)">
+                    <div style="font-size:32px;margin-bottom:10px">🔔</div>
+                    <div style="font-size:12px">No notifications yet.<br>Apply for a loan to see real alerts here.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- HISTORY -->
+    <div class="page" id="page-history">
+        <div class="topbar"><div class="tbl"><h1>📁 Loan History</h1><p>All applications with decisions</p></div></div>
+        <div class="card"><div id="fullHist"><p style="color:rgba(255,255,255,0.15);text-align:center;padding:25px;font-size:10px">Loading...</p></div></div>
+    </div>
+
+    <!-- ADMIN OVERVIEW -->
+    <div class="page" id="page-admin">
+        <div class="topbar"><div class="tbl"><h1>👑 Admin Overview</h1><p>System statistics</p></div><div class="tbr"><button class="btn bp" onclick="loadAdmin()" style="font-size:10px;padding:6px 12px">🔄 Refresh</button></div></div>
+        <div class="sg">
+            <div class="sc" style="--a:linear-gradient(90deg,#6366f1,#8b5cf6);--ab:rgba(99,102,241,0.12)"><div class="sct"><div class="sco">👥</div></div><div class="sn" id="au">0</div><div class="sl2">Total Users</div></div>
+            <div class="sc" style="--a:linear-gradient(90deg,#a855f7,#7c3aed);--ab:rgba(168,85,247,0.12)"><div class="sct"><div class="sco">📁</div></div><div class="sn" id="aa">0</div><div class="sl2">Applications</div></div>
+            <div class="sc" style="--a:linear-gradient(90deg,#10b981,#34d399);--ab:rgba(16,185,129,0.12)"><div class="sct"><div class="sco">✅</div></div><div class="sn" id="aap">0</div><div class="sl2">Approved</div></div>
+            <div class="sc" style="--a:linear-gradient(90deg,#ef4444,#f87171);--ab:rgba(239,68,68,0.12)"><div class="sct"><div class="sco">⚠️</div></div><div class="sn" id="afd">0</div><div class="sl2">Fraud Flags</div></div>
+        </div>
+        <div class="g2">
+            <div class="card"><div class="ch"><div class="ct">🍩 Distribution</div></div><canvas id="aPie" height="180"></canvas></div>
+            <div class="card"><div class="ch"><div class="ct">📊 Analytics</div></div><div id="aStat"></div></div>
+        </div>
+    </div>
+
+    <!-- ADMIN APPLICATIONS — WITH SEARCH/FILTER -->
+    <div class="page" id="page-adminApps">
+        <div class="topbar"><div class="tbl"><h1>📁 All Applications</h1><p>Search, filter and manage</p></div><div class="tbr"><button class="btn bp" onclick="loadAdminApps()" style="font-size:10px;padding:6px 12px">🔄 Refresh</button></div></div>
+        <div class="admin-filters">
+            <input type="text" class="af-input" id="searchInput" placeholder="🔍 Search by User ID or amount..." oninput="filterTable()">
+            <select class="af-input" id="filterStatus" onchange="filterTable()" style="min-width:130px">
+                <option value="">All Status</option>
+                <option value="APPROVED">✅ Approved</option>
+                <option value="REJECTED">❌ Rejected</option>
+                <option value="UNDER REVIEW">⏳ Under Review</option>
+            </select>
+            <select class="af-input" id="filterRisk" onchange="filterTable()" style="min-width:130px">
+                <option value="">All Risk</option>
+                <option value="LOW RISK">🟢 Low Risk</option>
+                <option value="MEDIUM RISK">🟡 Medium Risk</option>
+                <option value="HIGH RISK">🔴 High Risk</option>
+            </select>
+            <select class="af-input" id="filterFraud" onchange="filterTable()" style="min-width:120px">
+                <option value="">All</option>
+                <option value="fraud">⚠️ Fraud Only</option>
+                <option value="clean">✓ Clean Only</option>
+            </select>
+        </div>
+        <div class="card"><table><thead><tr><th>ID</th><th>User</th><th>Amount</th><th>Credit</th><th>Income</th><th>Purpose</th><th>Risk</th><th>Decision</th><th>Fraud</th><th>Badge</th><th>Actions</th></tr></thead><tbody id="aTable"></tbody></table></div>
+        <div id="adminRiskAnalysis" style="margin-top:12px"></div>
+    </div>
+
+    <!-- ADMIN FRAUD -->
+    <div class="page" id="page-adminFraud">
+        <div class="topbar"><div class="tbl"><h1>⚠️ Fraud Alerts</h1><p>Suspicious applications flagged by AI</p></div></div>
+        <div class="card"><div id="fraudList"><p style="color:rgba(255,255,255,0.15);text-align:center;padding:25px;font-size:10px">Loading...</p></div></div>
+    </div>
+
+</div>
+
+<script>
+    const userId=localStorage.getItem('userId');
+    const userName=localStorage.getItem('userName');
+    const userRole=localStorage.getItem('userRole');
+    if(!userId)window.location.href='index.html';
+
+    if(userRole==='ADMIN'){
+      document.getElementById('userNav').style.display='none';
+      document.getElementById('adminNav').style.display='block';
+      document.getElementById('url').textContent='Administrator';
+      document.getElementById('url').className='ur ra';
+      document.getElementById('userBadge').style.display='none';
+      setTimeout(()=>{
+        document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+        document.getElementById('page-admin').classList.add('active');
+        document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
+        document.querySelectorAll('#adminNav .ni')[0].classList.add('active');
+        loadAdmin();loadAdminApps();loadFraud();
+      },100);
+    }
+    document.getElementById('unm').textContent=userName||'User';
+    document.getElementById('uav').textContent=(userName||'U')[0].toUpperCase();
+    const hour=new Date().getHours();
+    const greet=hour<12?'Good morning':hour<17?'Good afternoon':'Good evening';
+    document.getElementById('dashTitle').textContent=greet+', '+(userName?.split(' ')[0]||'')+'! '+(hour<12?'🌅':hour<17?'☀️':'🌙');
+
+    let pChart=null,aChart=null,emiCh=null,curDec=null,spendChart=null;
+    let allAdminData=[];
+    let notifications=[];
+
+    function showPage(page,el){
+      document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+      document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
+      document.getElementById('page-'+page).classList.add('active');
+      if(el)el.classList.add('active');
+      if(page==='history')loadHist();
+      if(page==='dashboard'){loadDash();loadLatestDecision();}
+      if(page==='account')loadAcct();
+      if(page==='emitracker')loadEmiTracker();
+      if(page==='health')loadHealth();
+      if(page==='notifications')renderNotifs();
+      if(page==='admin')loadAdmin();
+      if(page==='adminApps')loadAdminApps();
+      if(page==='adminFraud')loadFraud();
+      if(page==='emicalc')calcEMI();
+      if(page==='offers')loadOffers();
+      if(page==='spending')loadSavedSpending();
+    }
+
+    function animN(id,t){let c=0;const s=Math.ceil(t/20);const iv=setInterval(()=>{c=Math.min(c+s,t);document.getElementById(id).textContent=c;if(c>=t)clearInterval(iv);},50);}
+
+    async function loadDash(){
+      try{
+        const [lR,dR]=await Promise.all([fetch(`http://localhost:8080/api/loans/history/${userId}`),fetch(`http://localhost:8080/api/loans/decisions/${userId}`)]);
+        const loans=await lR.json();const decisions=await dR.json();
+        animN('totalApps',loans.length);
+        let ap=0,rj=0,rv=0;
+        decisions.forEach(d=>{if(d.decision==='APPROVED')ap++;else if(d.decision==='REJECTED')rj++;else rv++;});
+        animN('approvedCount',ap);animN('rejectedCount',rj);animN('reviewCount',rv);
+        updatePie(ap,rj,rv);
+        const list=document.getElementById('recentHist');
+        if(!loans.length){list.innerHTML='<p style="color:rgba(255,255,255,0.13);text-align:center;padding:16px;font-size:10px">No applications yet. Apply for your first loan!</p>';return;}
+        list.innerHTML=loans.slice().reverse().slice(0,5).map(l=>`<div class="hi"><div><strong style="color:white;font-size:11px">₹${l.loanAmount?.toLocaleString()}</strong><span style="font-size:9px;color:#a5b4fc;background:rgba(99,102,241,0.15);padding:1px 6px;border-radius:20px;margin-left:5px">${l.loanPurpose||'loan'}</span></div><span style="font-size:9px;color:rgba(255,255,255,0.18)">${new Date(l.appliedAt).toLocaleDateString('en-IN')}</span></div>`).join('');
+      }catch(e){}
+    }
+
+    function updatePie(a,r,u){
+      const ctx=document.getElementById('mainPie').getContext('2d');
+      if(pChart)pChart.destroy();
+      pChart=new Chart(ctx,{type:'doughnut',data:{labels:['Approved','Rejected','Under Review'],datasets:[{data:[a||1,r,u],backgroundColor:['rgba(16,185,129,0.8)','rgba(239,68,68,0.8)','rgba(245,158,11,0.8)'],borderWidth:0}]},options:{responsive:true,cutout:'70%',plugins:{legend:{position:'bottom',labels:{color:'rgba(255,255,255,0.3)',font:{size:10},padding:9,boxWidth:7}}}}});
+    }
+
+    async function loadLatestDecision(){
+      try{
+        const res=await fetch(`http://localhost:8080/api/loans/decisions/${userId}`);
+        const decisions=await res.json();
+        if(!decisions||!decisions.length)return;
+        const d=decisions[decisions.length-1];
+        curDec=d;localStorage.setItem('lastDecision',JSON.stringify(d));
+        updateBadge(d.badge);
+        document.getElementById('decisionSection').style.display='block';
+        const dec=d.decision;
+
+        // Timeline
+        if(dec==='APPROVED'){
+          document.getElementById('disDot').className='td gd';
+          document.getElementById('disDot').textContent='✓';
+          document.getElementById('disLabel').className='tl2 gl';
+          document.getElementById('disLabel').textContent='Disbursed';
+          document.getElementById('tlStatus').textContent='✓ Approved & processing';
+        } else if(dec==='REJECTED'){
+          document.getElementById('disDot').style.opacity='0.25';
+          document.getElementById('tlStatus').textContent='Application closed';
+        } else {
+          document.getElementById('tlStatus').textContent='Awaiting final decision';
+        }
+
+        // Credit limit
+        const cl=d.creditLimit||0;
+        document.getElementById('creditLimitAmt').textContent='₹'+Math.round(cl).toLocaleString();
+        const used=d.emi?Math.round(d.emi*2):0;
+        document.getElementById('clUsed').textContent='₹'+used.toLocaleString();
+        document.getElementById('clAvail').textContent='₹'+Math.max(0,cl-used).toLocaleString();
+        setTimeout(()=>{document.getElementById('clBar').style.width=Math.min(cl>0?(used/cl)*100:30,100)+'%';},300);
+
+        const box=document.getElementById('decisionBox');
+        box.className='db '+(dec==='APPROVED'?'da':dec==='REJECTED'?'dr':'du');
+        document.getElementById('decisionText').textContent=dec==='APPROVED'?'✅ APPROVED':dec==='REJECTED'?'❌ REJECTED':'⏳ UNDER REVIEW';
+        document.getElementById('reasonText').textContent=d.reason;
+        document.getElementById('riskScore').textContent=(d.riskScore||0)+'/100';
+        document.getElementById('dtiRatio').textContent=d.dtiRatio?d.dtiRatio.toFixed(1)+'%':'-';
+        document.getElementById('emiValue').textContent=d.emi?'₹'+Math.round(d.emi).toLocaleString():'-';
+        const rc=d.riskCategory||'-';const rcEl=document.getElementById('riskCat');
+        rcEl.textContent=rc;rcEl.style.color=rc==='LOW RISK'?'#34d399':rc==='HIGH RISK'?'#f87171':'#fbbf24';
+        document.getElementById('aiCredit').textContent=d.creditScore||'-';
+        if(d.fraudFlag)document.getElementById('fraudWarn').style.display='flex';
+        if(d.recommendation){document.getElementById('recBox').style.display='block';document.getElementById('recText').textContent=d.recommendation;}
+        if(dec==='REJECTED'){
+          document.getElementById('rejSection').style.display='block';
+          document.getElementById('rejReasons').innerHTML=(d.reason?d.reason.split(' | '):[]).map((r,i)=>`<div class="ri"><span style="font-size:12px">⚠️</span><div class="rt"><strong>Reason ${i+1}</strong>${r}</div></div>`).join('');
+          document.getElementById('impTips').innerHTML=(d.improvementTips?d.improvementTips.split(' | '):[]).map(t=>`<div class="ti">→ <span>${t}</span></div>`).join('');
+        }else if(dec==='APPROVED')document.getElementById('appSection').style.display='block';
+
+        // Weighted credit score meter
+        const cs=d.creditScore||300;
+        document.getElementById('scoreNum').textContent=cs;
+        const scoreColor=cs>=750?'#34d399':cs>=650?'#a5b4fc':cs>=550?'#fbbf24':'#f87171';
+        document.getElementById('scoreNum').style.color=scoreColor;
+        setTimeout(()=>{
+          const pct=((cs-300)/600)*100;
+          document.getElementById('scoreIndicator').style.left=pct+'%';
+        },600);
+
+        // Weight breakdown
+        const inc=d.application?.annualIncome||0;
+        const dti=d.dtiRatio||80;
+        const emp=d.application?.employmentStatus||'unemployed';
+        const lti=d.ltiRatio||5;
+        const incScore=inc>=1500000?100:inc>=1000000?85:inc>=600000?70:inc>=300000?50:30;
+        const debtScore=dti<20?100:dti<30?90:dti<40?75:dti<50?55:30;
+        const empScore=emp==='employed'?100:emp==='self-employed'?75:emp==='part-time'?40:0;
+        const loanScore=lti<2?100:lti<3?85:lti<4?70:lti<5?50:25;
+        document.getElementById('weightGrid').innerHTML=`
+          <div class="wf"><span class="wf-ico">💰</span><div class="wf-info"><div class="wf-name">Income (40%)</div><div class="wf-val">${incScore}/100</div><div class="wf-bar"><div class="wf-fill" style="width:${incScore}%;background:#6366f1"></div></div></div></div>
+          <div class="wf"><span class="wf-ico">📊</span><div class="wf-info"><div class="wf-name">Debt Ratio (30%)</div><div class="wf-val">${debtScore}/100</div><div class="wf-bar"><div class="wf-fill" style="width:${debtScore}%;background:#f97316"></div></div></div></div>
+          <div class="wf"><span class="wf-ico">💼</span><div class="wf-info"><div class="wf-name">Employment (20%)</div><div class="wf-val">${empScore}/100</div><div class="wf-bar"><div class="wf-fill" style="width:${empScore}%;background:#10b981"></div></div></div></div>
+          <div class="wf"><span class="wf-ico">🏦</span><div class="wf-info"><div class="wf-name">Loan Amount (10%)</div><div class="wf-val">${loanScore}/100</div><div class="wf-bar"><div class="wf-fill" style="width:${loanScore}%;background:#a855f7"></div></div></div></div>`;
+
+        setTimeout(()=>{
+          document.getElementById('riskBar').style.width=Math.min(d.riskScore||0,100)+'%';
+          document.getElementById('riskPct').textContent=(d.riskScore||0)+'/100';
+          document.getElementById('dtiBar').style.width=Math.min(d.dtiRatio||0,100)+'%';
+          document.getElementById('dtiPct').textContent=d.dtiRatio?d.dtiRatio.toFixed(1)+'%':'-';
+          document.getElementById('ltiBar').style.width=Math.min((d.ltiRatio||0)*10,100)+'%';
+          document.getElementById('ltiPct').textContent=d.ltiRatio?d.ltiRatio.toFixed(2)+'x':'-';
+        },400);
+
+        // Generate real notifications based on decision
+        generateNotifications(d);
+      }catch(e){}
+    }
+
+    // REAL NOTIFICATIONS — based on actual loan data
+    function generateNotifications(d){
+      notifications=[];
+      const dec=d.decision;
+      if(dec==='APPROVED'){
+        addNotifDirect('🎉','rgba(16,185,129,0.15)','Loan Approved!',`Your loan of ₹${d.application?.loanAmount?.toLocaleString()} has been approved. Account: ${d.loanAccountNumber||'Processing'}`,true);
+        addNotifDirect('💳','rgba(99,102,241,0.15)','EMI Schedule Ready',`Your first EMI of ₹${Math.round(d.emi||0).toLocaleString()} is due next month. Check EMI Tracker.`,true);
+      } else if(dec==='REJECTED'){
+        addNotifDirect('❌','rgba(239,68,68,0.15)','Loan Application Rejected',`Application rejected: ${(d.reason||'').split(' | ')[0]}. Check improvement tips.`,true);
+      } else if(dec==='UNDER REVIEW'){
+        addNotifDirect('⏳','rgba(245,158,11,0.15)','Application Under Review',`Your loan application is being reviewed by our team. Expected decision in 2-3 business days.`,true);
+      }
+      if(d.fraudFlag){
+        addNotifDirect('⚠️','rgba(245,158,11,0.15)','Security Alert',`Your application was flagged for unusual financial patterns. Please visit our branch for verification.`,true);
+      }
+      // EMI due notification
+      const today=new Date();
+      if(dec==='APPROVED'){
+        addNotifDirect('🔔','rgba(99,102,241,0.15)','EMI Payment Reminder',`Monthly EMI of ₹${Math.round(d.emi||0).toLocaleString()} is scheduled. Visit EMI Tracker to mark payments.`,false);
+      }
+      renderNotifs();
+    }
+
+    function addNotifDirect(icon,color,title,desc,unread){
+      notifications.push({id:Date.now()+Math.random(),icon,color,title,desc,time:'Based on your loan activity',unread});
+      const count=notifications.filter(n=>n.unread).length;
+      const nb=document.getElementById('nbc');
+      if(count>0){nb.style.display='inline';nb.textContent=count;}
+      else nb.style.display='none';
+    }
+
+    function addNotif(icon,color,title,desc){
+      addNotifDirect(icon,color,title,desc,true);
+    }
+
+    function renderNotifs(){
+      const div=document.getElementById('notifList');
+      if(!notifications.length){
+        div.innerHTML='<div style="text-align:center;padding:40px;color:rgba(255,255,255,0.2)"><div style="font-size:32px;margin-bottom:10px">🔔</div><div style="font-size:12px">No notifications yet.<br>Apply for a loan to see real alerts here.</div></div>';
+        return;
+      }
+      div.innerHTML=notifications.map(n=>`<div class="notif-item ${n.unread?'unread':''}"><div class="ni-ico2" style="background:${n.color}">${n.icon}</div><div><div class="ni-title">${n.title}</div><div class="ni-desc">${n.desc}</div><div class="ni-time">${n.time}</div></div></div>`).join('');
+    }
+
+    function clearNotifs(){notifications.forEach(n=>n.unread=false);renderNotifs();document.getElementById('nbc').style.display='none';}
+
+    function updateBadge(badge){
+      const el=document.getElementById('userBadge');
+      if(!badge)return;
+      const cfg={'PLATINUM':{c:'bpl',t:'💎 PLATINUM'},'GOLD':{c:'bgo',t:'🥇 GOLD'},'SILVER':{c:'bsi',t:'🥈 SILVER'},'BRONZE':{c:'bbr',t:'🥉 BRONZE'},'NEW_MEMBER':{c:'bnw',t:'✨ NEW MEMBER'}};
+      const b=cfg[badge]||cfg['NEW_MEMBER'];
+      el.className='bt '+b.c;el.textContent=b.t;
+    }
+
+    // ACCOUNT
+    async function loadAcct(){
+      try{
+        const res=await fetch(`http://localhost:8080/api/loans/decisions/${userId}`);
+        const decisions=await res.json();
+        const approved=decisions.filter(d=>d.decision==='APPROVED');
+        if(!approved.length){document.getElementById('noAcct').style.display='block';document.getElementById('acctDetails').style.display='none';return;}
+        document.getElementById('noAcct').style.display='none';document.getElementById('acctDetails').style.display='block';
+        const d=approved[approved.length-1];const app=d.application;
+        document.getElementById('accNum').textContent=d.loanAccountNumber||'SC'+userId+'000001';
+        document.getElementById('accAmt').textContent='₹'+(app?.loanAmount?.toLocaleString()||'0');
+        document.getElementById('accEmi').textContent='₹'+Math.round(d.emi||0).toLocaleString();
+        const ds=d.disbursementStatus||'PROCESSING';const dsEl=document.getElementById('accStat');
+        dsEl.textContent=ds;dsEl.style.color=ds==='PROCESSING'?'#fbbf24':ds==='DISBURSED'?'#34d399':'#f87171';
+        document.getElementById('accPurp').textContent=app?.loanPurpose||'-';
+        document.getElementById('accDec').textContent=d.decision;
+        document.getElementById('accCS').textContent=d.creditScore||'-';
+        document.getElementById('accDTI').textContent=d.dtiRatio?d.dtiRatio.toFixed(1)+'%':'-';
+        document.getElementById('appDt').textContent=new Date(app?.appliedAt||Date.now()).toLocaleDateString('en-IN');
+        const nxt=new Date();nxt.setMonth(nxt.getMonth()+1);
+        document.getElementById('firstEmi').textContent=nxt.toLocaleDateString('en-IN');
+        setTimeout(()=>{document.getElementById('repBar').style.width='3%';document.getElementById('repPct').textContent='3%';},300);
+      }catch(e){}
+    }
+
+    // PRE-APPROVED OFFERS
+    async function loadOffers(){
+      try{
+        const res=await fetch(`http://localhost:8080/api/loans/decisions/${userId}`);
+        const decisions=await res.json();
+        const div=document.getElementById('offersContent');
+        if(!decisions.length){div.innerHTML='<div class="card" style="text-align:center;padding:35px"><div style="font-size:38px;margin-bottom:10px">🎁</div><div style="font-size:14px;font-weight:700;color:white;margin-bottom:7px">No Offers Yet</div><div style="font-size:11px;color:rgba(255,255,255,0.28);margin-bottom:14px">Apply for a loan to unlock personalized offers</div><button class="btn bp" onclick="showPage(\'apply\',null)">Apply Now →</button></div>';return;}
+        const d=decisions[decisions.length-1];
+        const income=d.application?.annualIncome||600000;
+        const rs=d.riskScore||50;const cs=d.creditScore||600;
+        const offers=[];
+        if(rs>=70){
+          offers.push({title:'Premium Home Loan',amount:Math.round(income*4),rate:'8.5',type:'home',badge:'⭐ Best Rate',color:'#34d399'});
+          offers.push({title:'Personal Loan',amount:Math.round(income*2),rate:'11.5',type:'personal',badge:'Pre-Approved',color:'#a5b4fc'});
+          offers.push({title:'Business Loan',amount:Math.round(income*3),rate:'12.0',type:'business',badge:'Recommended',color:'#fbbf24'});
+        }else if(rs>=40){
+          offers.push({title:'Personal Loan',amount:Math.round(income*1.5),rate:'14.5',type:'personal',badge:'Pre-Approved',color:'#a5b4fc'});
+          offers.push({title:'Education Loan',amount:Math.round(income*2),rate:'10.5',type:'education',badge:'Special Rate',color:'#34d399'});
+        }else{
+          offers.push({title:'Starter Loan',amount:Math.round(income*0.5),rate:'16.0',type:'personal',badge:'Starter Offer',color:'#fbbf24'});
+        }
+        div.innerHTML=`<div class="card" style="margin-bottom:12px;background:linear-gradient(135deg,rgba(16,185,129,0.06),rgba(99,102,241,0.06));border-color:rgba(16,185,129,0.2)"><div class="ch"><div class="ct">🎯 Eligibility Score</div></div><div style="display:flex;align-items:center;gap:14px"><div style="text-align:center;min-width:70px"><div style="font-size:28px;font-weight:800;color:${rs>=70?'#34d399':rs>=40?'#fbbf24':'#f87171'}">${Math.round(rs)}</div><div style="font-size:10px;color:rgba(255,255,255,0.28)">Eligibility</div></div><div><div style="font-size:12px;color:white;font-weight:600;margin-bottom:3px">${rs>=70?'Excellent! You qualify for premium offers.':rs>=40?'Good. Standard offers available.':'Limited offers based on your profile.'}</div><div style="font-size:10px;color:rgba(255,255,255,0.28)">AI Credit: ${cs} | Risk: ${d.riskCategory||'-'}</div></div></div></div>
+        ${offers.map(o=>`<div class="offer-card"><div><div class="offer-badge">${o.badge}</div><div class="offer-amount">₹${o.amount.toLocaleString()}</div><div class="offer-rate">${o.rate}% per annum • ${o.type} loan</div></div><button class="offer-apply" onclick="preApply(${o.amount},'${o.type}')">Apply →</button></div>`).join('')}`;
+      }catch(e){}
+    }
+
+    function preApply(amount,purpose){
+      showPage('apply',null);
+      setTimeout(()=>{document.getElementById('loanAmount').value=amount;document.getElementById('loanPurpose').value=purpose;},100);
+      addNotif('🎁','rgba(16,185,129,0.15)','Pre-approved Offer Applied','Loan details pre-filled from your offer.');
+    }
+
+    // EMI TRACKER — REAL DB DATA
+    async function loadEmiTracker(){
+      try{
+        const res=await fetch(`http://localhost:8080/api/loans/emi/${userId}`);
+        const emis=await res.json();
+        if(!emis||!emis.length){document.getElementById('noEmi').style.display='block';document.getElementById('emiContent').style.display='none';return;}
+        document.getElementById('noEmi').style.display='none';document.getElementById('emiContent').style.display='block';
+        const paid=emis.filter(e=>e.status==='PAID').length;
+        const due=emis.filter(e=>e.status==='PENDING'&&new Date(e.dueDate)<=new Date()).length;
+        const overdue=emis.filter(e=>e.status==='OVERDUE').length;
+        const remaining=emis.filter(e=>e.status==='PENDING').length;
+        document.getElementById('et-emi').textContent='₹'+Math.round(emis[0]?.emiAmount||0).toLocaleString();
+        document.getElementById('et-paid').textContent=paid;
+        document.getElementById('et-due').textContent=due+overdue;
+        document.getElementById('et-rem').textContent=remaining;
+
+        // Add notifications for overdue
+        if(overdue>0)addNotif('🚨','rgba(239,68,68,0.15)','EMI Overdue!',`You have ${overdue} overdue EMI payment(s). Late fee applies.`);
+        if(due>0&&!overdue)addNotif('⚡','rgba(245,158,11,0.15)','EMI Due This Month',`Your EMI of ₹${Math.round(emis[0]?.emiAmount||0).toLocaleString()} is due. Pay now to avoid late fees.`);
+
+        document.getElementById('emiSched').innerHTML=emis.map(e=>{
+          const isOverdue=e.status==='PENDING'&&new Date(e.dueDate)<new Date();
+          const status=e.status==='PAID'?'PAID':isOverdue?'OVERDUE':e.status==='PENDING'?'PENDING':'PAID';
+          const sc=status==='PAID'?'sp':status==='OVERDUE'?'so':status==='PENDING'&&new Date(e.dueDate)<=new Date()?'sd':'su';
+          const canPay=status!=='PAID';
+          return `<tr>
+            <td style="color:rgba(255,255,255,0.4)">${e.monthNumber}</td>
+            <td>${new Date(e.dueDate).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})}</td>
+            <td style="color:#a5b4fc">₹${Math.round(e.emiAmount||0).toLocaleString()}</td>
+            <td>₹${Math.round(e.principal||0).toLocaleString()}</td>
+            <td style="color:#f97316">₹${Math.round(e.interestAmount||0).toLocaleString()}</td>
+            <td>₹${Math.round(e.remainingBalance||0).toLocaleString()}</td>
+            <td style="color:${e.lateFee>0?'#f87171':'rgba(255,255,255,0.25)'}">₹${Math.round(e.lateFee||0)}</td>
+            <td><span class="${sc}">${status==='PAID'?'✓ Paid':status==='OVERDUE'?'⚠️ Overdue':new Date(e.dueDate)<=new Date()?'⚡ Due Now':'Upcoming'}</span></td>
+            <td>${canPay?`<button class="pay-btn" onclick="markPaid(${e.id})" id="pbtn-${e.id}">Mark Paid</button>`:'<span style="color:rgba(255,255,255,0.2);font-size:10px">—</span>'}</td>
+          </tr>`;
+        }).join('');
+      }catch(e){}
+    }
+
+    async function markPaid(emiId){
+      try{
+        const btn=document.getElementById('pbtn-'+emiId);
+        if(btn){btn.disabled=true;btn.textContent='Paying...';}
+        const res=await fetch(`http://localhost:8080/api/loans/emi/pay/${emiId}`,{method:'POST'});
+        if(res.ok){
+          addNotif('✅','rgba(16,185,129,0.15)','EMI Payment Recorded',`Your EMI payment has been recorded successfully.`);
+          await loadEmiTracker();
+        }
+      }catch(e){}
+    }
+
+    // SPENDING ANALYZER — USER INPUT
+    async function loadSavedSpending(){
+      try{
+        const res=await fetch(`http://localhost:8080/api/users/${userId}`);
+        const user=await res.json();
+        if(user.monthlyRent)document.getElementById('sp-rent').value=user.monthlyRent||'';
+        if(user.monthlyFood)document.getElementById('sp-food').value=user.monthlyFood||'';
+        if(user.monthlyTransport)document.getElementById('sp-transport').value=user.monthlyTransport||'';
+        if(user.monthlyMisc)document.getElementById('sp-misc').value=user.monthlyMisc||'';
+        if(user.monthlyRent||user.monthlyFood||user.monthlyTransport||user.monthlyMisc){
+          analyzeSpending(user);
+        }
+      }catch(e){}
+    }
+
+    async function saveSpending(){
+      const spending={
+        rent:parseFloat(document.getElementById('sp-rent').value)||0,
+        food:parseFloat(document.getElementById('sp-food').value)||0,
+        transport:parseFloat(document.getElementById('sp-transport').value)||0,
+        misc:parseFloat(document.getElementById('sp-misc').value)||0
+      };
+      try{
+        const res=await fetch(`http://localhost:8080/api/users/spending/${userId}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(spending)});
+        if(res.ok){
+          const user=await res.json();
+          analyzeSpending({monthlyRent:spending.rent,monthlyFood:spending.food,monthlyTransport:spending.transport,monthlyMisc:spending.misc,annualIncome:null});
+          addNotif('💰','rgba(99,102,241,0.15)','Spending Profile Updated','Your monthly expenses have been saved and analyzed.');
+        }
+      }catch(e){alert('Cannot save. Make sure backend is running!');}
+    }
+
+    async function analyzeSpending(user){
+      // Get income from loan data
+      let monthlyIncome=0;
+      try{
+        const dRes=await fetch(`http://localhost:8080/api/loans/decisions/${userId}`);
+        const decisions=await dRes.json();
+        if(decisions.length){monthlyIncome=Math.round((decisions[decisions.length-1].application?.annualIncome||0)/12);}
+      }catch(e){}
+
+      const rent=user.monthlyRent||parseFloat(document.getElementById('sp-rent').value)||0;
+      const food=user.monthlyFood||parseFloat(document.getElementById('sp-food').value)||0;
+      const transport=user.monthlyTransport||parseFloat(document.getElementById('sp-transport').value)||0;
+      const misc=user.monthlyMisc||parseFloat(document.getElementById('sp-misc').value)||0;
+      const totalExpense=rent+food+transport+misc;
+      const savings=monthlyIncome-totalExpense;
+      const savingsRate=monthlyIncome>0?Math.round(savings/monthlyIncome*100):0;
+
+      // Warning
+      const warnDiv=document.getElementById('spendWarning');
+      const warnText=document.getElementById('spendWarningText');
+      if(totalExpense>monthlyIncome&&monthlyIncome>0){
+        warnDiv.style.display='flex';warnText.textContent=`⚠️ You are overspending! Expenses (₹${totalExpense.toLocaleString()}) exceed income (₹${monthlyIncome.toLocaleString()}) by ₹${(totalExpense-monthlyIncome).toLocaleString()}`;
+        addNotif('⚠️','rgba(239,68,68,0.15)','Overspending Alert!',`Your expenses exceed your income by ₹${(totalExpense-monthlyIncome).toLocaleString()}. Reduce spending immediately.`);
+      }else if(savingsRate<10&&monthlyIncome>0){
+        warnDiv.style.display='flex';warnText.textContent=`⚠️ Low savings rate (${savingsRate}%). Aim for at least 20% savings.`;
+      }else{warnDiv.style.display='none';}
+
+      // Show result
+      document.getElementById('spendResult').style.display='block';
+      document.getElementById('spendDetails').style.display='block';
+      if(monthlyIncome>0){
+        document.getElementById('sp-income').textContent='₹'+monthlyIncome.toLocaleString();
+        document.getElementById('sp-total').textContent='₹'+totalExpense.toLocaleString();
+        document.getElementById('sp-savings').textContent=savings>=0?'₹'+savings.toLocaleString():'-₹'+Math.abs(savings).toLocaleString();
+        document.getElementById('sp-savings').style.color=savings>=0?'white':'#f87171';
+      }
+
+      // Pie chart
+      const ctx=document.getElementById('spendPie').getContext('2d');
+      if(spendChart)spendChart.destroy();
+      const data=[];const labels=[];const colors=[];
+      if(rent>0){data.push(rent);labels.push('Housing/Rent');colors.push('rgba(99,102,241,0.8)');}
+      if(food>0){data.push(food);labels.push('Food');colors.push('rgba(16,185,129,0.8)');}
+      if(transport>0){data.push(transport);labels.push('Transport');colors.push('rgba(245,158,11,0.8)');}
+      if(misc>0){data.push(misc);labels.push('Others');colors.push('rgba(148,163,184,0.8)');}
+      if(savings>0){data.push(savings);labels.push('Savings');colors.push('rgba(52,211,153,0.4)');}
+      spendChart=new Chart(ctx,{type:'doughnut',data:{labels,datasets:[{data,backgroundColor:colors,borderWidth:0}]},options:{responsive:true,cutout:'60%',plugins:{legend:{position:'bottom',labels:{color:'rgba(255,255,255,0.3)',font:{size:10},padding:9,boxWidth:7}}}}});
+
+      // Category list
+      const cats=[{icon:'🏠',label:'Housing/Rent',val:rent},{icon:'🍔',label:'Food & Groceries',val:food},{icon:'🚗',label:'Transport',val:transport},{icon:'🛒',label:'Misc/Others',val:misc}].filter(c=>c.val>0);
+      document.getElementById('spendCatList').innerHTML=cats.map(c=>{
+        const pct=monthlyIncome>0?Math.round(c.val/monthlyIncome*100):0;
+        const high=pct>40;
+        return `<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid rgba(255,255,255,0.04)">
+          <div style="display:flex;align-items:center;gap:9px"><span style="font-size:16px">${c.icon}</span><span style="font-size:11px;color:rgba(255,255,255,0.4)">${c.label}</span>${high?'<span style="font-size:9px;background:rgba(239,68,68,0.15);color:#f87171;padding:1px 6px;border-radius:20px">High</span>':''}</div>
+          <div style="text-align:right"><div style="font-size:11px;font-weight:600;color:white">₹${c.val.toLocaleString()}</div><div style="font-size:9px;color:rgba(255,255,255,0.22)">${pct}% of income</div></div>
+        </div>`;
+      }).join('')+`<div style="padding:10px;margin-top:8px;background:${savingsRate>=20?'rgba(16,185,129,0.07)':savingsRate>=10?'rgba(245,158,11,0.07)':'rgba(239,68,68,0.07)'};border:1px solid ${savingsRate>=20?'rgba(16,185,129,0.2)':savingsRate>=10?'rgba(245,158,11,0.2)':'rgba(239,68,68,0.2)'};border-radius:8px"><div style="font-size:10px;font-weight:600;color:${savingsRate>=20?'#34d399':savingsRate>=10?'#fbbf24':'#f87171'}">💡 Savings Rate: ${savingsRate}% ${savingsRate>=20?'— Excellent! 🌟':savingsRate>=10?'— Good 👍':'— Improve this ⚠️'}</div></div>`;
+    }
+
+    // FINANCIAL HEALTH
+    async function loadHealth(){
+      try{
+        const res=await fetch(`http://localhost:8080/api/loans/decisions/${userId}`);
+        const decisions=await res.json();
+        if(!decisions.length){document.getElementById('healthNum').textContent='N/A';document.getElementById('healthLbl').textContent='Apply for a loan first';return;}
+        const d=decisions[decisions.length-1];
+        const cs=d.creditScore||400;const dti=d.dtiRatio||80;const rs=d.riskScore||20;
+        const health=Math.round(Math.min((cs/900)*40,40)+Math.max(0,35-dti*0.5)+(rs/100)*25);
+        document.getElementById('healthNum').textContent=health;
+        const ring=document.getElementById('healthRing');
+        setTimeout(()=>{ring.style.strokeDashoffset=289-(health/100)*289;ring.style.transition='stroke-dashoffset 1.5s ease';},300);
+        let lbl,desc,color;
+        if(health>=75){lbl='Excellent 🌟';desc='Very strong profile. Qualifies for premium products.';color='#34d399';}
+        else if(health>=55){lbl='Good 👍';desc='Solid health. Most loans approved. Reduce debt for improvement.';color='#a5b4fc';}
+        else if(health>=35){lbl='Fair ⚠️';desc='Average health. Improve DTI ratio for better chances.';color='#fbbf24';}
+        else{lbl='Poor ❌';desc='Needs improvement. Clear debts and build stable income.';color='#f87171';}
+        document.getElementById('healthLbl').textContent=lbl;document.getElementById('healthLbl').style.color=color;
+        document.getElementById('healthDesc').textContent=desc;
+        document.getElementById('healthFactors').innerHTML=`
+          <div style="background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.05);border-radius:8px;padding:9px;display:flex;align-items:center;gap:7px"><span style="font-size:14px">💳</span><div><div style="font-size:11px;font-weight:600;color:${cs>700?'#34d399':'#fbbf24'}">${cs}</div><div style="font-size:9px;color:rgba(255,255,255,0.25)">AI Credit Score</div></div></div>
+          <div style="background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.05);border-radius:8px;padding:9px;display:flex;align-items:center;gap:7px"><span style="font-size:14px">📊</span><div><div style="font-size:11px;font-weight:600;color:${dti<40?'#34d399':'#f87171'}">${dti.toFixed(1)}%</div><div style="font-size:9px;color:rgba(255,255,255,0.25)">DTI Ratio</div></div></div>
+          <div style="background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.05);border-radius:8px;padding:9px;display:flex;align-items:center;gap:7px"><span style="font-size:14px">🎯</span><div><div style="font-size:11px;font-weight:600;color:${rs>70?'#34d399':'#fbbf24'}">${rs}/100</div><div style="font-size:9px;color:rgba(255,255,255,0.25)">Risk Score</div></div></div>
+          <div style="background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.05);border-radius:8px;padding:9px;display:flex;align-items:center;gap:7px"><span style="font-size:14px">💰</span><div><div style="font-size:11px;font-weight:600;color:#a5b4fc">${d.ltiRatio?d.ltiRatio.toFixed(1)+'x':'-'}</div><div style="font-size:9px;color:rgba(255,255,255,0.25)">LTI Ratio</div></div></div>`;
+        const advice=[];
+        if(dti>40)advice.push('→ Reduce debt payments to improve DTI below 40%');
+        if(cs<650)advice.push('→ Build income stability to increase AI credit score');
+        if(rs<50)advice.push('→ Apply for smaller amounts to improve risk score');
+        if(health>=75)advice.push('→ Excellent! Consider long-term investment products.');
+        document.getElementById('healthAdvice').innerHTML=advice.map(a=>`<div style="margin-bottom:3px">${a}</div>`).join('');
+      }catch(e){}
+    }
+
+    // APPLY
+    async function applyLoan(){
+      const btn=document.getElementById('applyBtn');
+      btn.textContent='⏳ AI Analyzing...';btn.disabled=true;
+      const application={loanAmount:parseFloat(document.getElementById('loanAmount').value),annualIncome:parseFloat(document.getElementById('annualIncome').value),monthlyDebt:parseFloat(document.getElementById('monthlyDebt').value)||0,creditScore:0,employmentStatus:document.getElementById('empStatus').value,loanPurpose:document.getElementById('loanPurpose').value};
+      if(!application.loanAmount||!application.annualIncome){alert('Please fill loan amount and income!');btn.textContent='🤖 Get AI Assessment →';btn.disabled=false;return;}
+      try{
+        const res=await fetch(`http://localhost:8080/api/loans/apply/${userId}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(application)});
+        if(res.ok){const data=await res.json();localStorage.setItem('lastDecision',JSON.stringify(data));showPage('dashboard',document.querySelector('#userNav .ni'));}
+        else alert('Error submitting!');
+      }catch(e){alert('Cannot connect to server!');}
+      btn.textContent='🤖 Get AI Assessment →';btn.disabled=false;
+    }
+
+    // SIMULATOR
+    function uSim(id,vid,p,f){const v=document.getElementById(id).value;document.getElementById(vid).textContent=p+(f?parseInt(v).toLocaleString('en-IN'):v);}
+    async function runSim(){
+      const btn=document.getElementById('simBtn');btn.textContent='⏳...';btn.disabled=true;
+      const body={loanAmount:document.getElementById('sl1').value,annualIncome:document.getElementById('sl2').value,monthlyDebt:document.getElementById('sl3').value,creditScore:0,employmentStatus:document.getElementById('sEmp').value,loanPurpose:document.getElementById('sPurpose').value};
+      try{
+        const res=await fetch('http://localhost:8080/api/loans/simulate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+        const d=await res.json();
+        document.getElementById('simDef').style.display='none';document.getElementById('simRes').style.display='block';
+        const dec=d.decision;
+        document.getElementById('simBox').className='db '+(dec==='APPROVED'?'da':dec==='REJECTED'?'dr':'du');
+        document.getElementById('simDt').textContent=dec==='APPROVED'?'✅ WILL BE APPROVED':dec==='REJECTED'?'❌ WILL BE REJECTED':'⏳ NEEDS REVIEW';
+        document.getElementById('simDm').textContent=dec==='APPROVED'?'Great profile! You qualify.':'Adjust to improve chances.';
+        document.getElementById('simSV').textContent=d.riskScore+'/100';
+        setTimeout(()=>{document.getElementById('simSF').style.width=d.riskScore+'%';},200);
+        document.getElementById('simDti').textContent=d.dtiRatio+'%';
+        document.getElementById('simEmi').textContent='₹'+d.emi?.toLocaleString();
+        document.getElementById('simCS').textContent=d.creditScore||'-';
+        document.getElementById('simLti').textContent=d.ltiRatio+'x';
+        const rc=d.riskCategory||'-';const rcEl=document.getElementById('simRC');
+        rcEl.textContent=rc;rcEl.style.color=rc==='LOW RISK'?'#34d399':rc==='HIGH RISK'?'#f87171':'#fbbf24';
+        document.getElementById('simFraud').style.display=d.fraudFlag?'flex':'none';
+        if(d.creditLimit){document.getElementById('simCL').style.display='block';document.getElementById('simCLVal').textContent='₹'+Math.round(d.creditLimit).toLocaleString();}
+        document.getElementById('p3yr').textContent='₹'+(d.emiPlan3yr||0).toLocaleString();
+        document.getElementById('p5yr').textContent='₹'+(d.emiPlan5yr||0).toLocaleString();
+        document.getElementById('p7yr').textContent='₹'+(d.emiPlan7yr||0).toLocaleString();
+        if(d.recommendation){document.getElementById('simRec').style.display='block';document.getElementById('simRecT').textContent=d.recommendation;}
+        const tips=[];
+        if(d.dtiRatio>50)tips.push('Reduce monthly debt');if(d.riskScore<70)tips.push('Increase income or reduce loan');if(d.ltiRatio>6)tips.push('Loan exceeds 6x income');
+        document.getElementById('simTips').innerHTML='<div class="at2" style="margin-bottom:6px">'+(dec==='APPROVED'?'🎉 Why you qualify:':'💡 How to improve:')+'</div>'+(tips.length?tips.map(t=>`<div class="ti">→ <span>${t}</span></div>`).join(''):'<div class="ti">✅ Profile looks strong!</div>');
+        document.getElementById('simApply').style.display=dec==='APPROVED'?'block':'none';
+      }catch(e){alert('Backend not running!');}
+      btn.textContent='🔮 Predict';btn.disabled=false;
+    }
+
+    // COMPARE
+    async function cmpLoans(){
+      const cols=[{a:'c1a',i:'c1i',d:'c1d',e:'c1e',r:'cr1',id:'cc1',lbl:'A'},{a:'c2a',i:'c2i',d:'c2d',e:'c2e',r:'cr2',id:'cc2',lbl:'B'},{a:'c3a',i:'c3i',d:'c3d',e:'c3e',r:'cr3',id:'cc3',lbl:'C'}];
+      const results=[];
+      for(const c of cols){
+        const amt=parseFloat(document.getElementById(c.a).value)||0;
+        const inc=parseFloat(document.getElementById(c.i).value)||0;
+        if(!amt||!inc){document.getElementById(c.r).innerHTML='';continue;}
+        try{
+          const res=await fetch('http://localhost:8080/api/loans/simulate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({loanAmount:amt,annualIncome:inc,monthlyDebt:parseFloat(document.getElementById(c.d).value)||0,creditScore:0,employmentStatus:document.getElementById(c.e).value,loanPurpose:'personal'})});
+          const d=await res.json();results.push({...d,lbl:c.lbl,id:c.id});
+          const dc=d.decision;const col=dc==='APPROVED'?'#34d399':dc==='REJECTED'?'#f87171':'#fbbf24';
+          document.getElementById(c.r).innerHTML=`<div style="border-top:1px solid rgba(255,255,255,0.05);padding-top:9px;margin-top:9px"><div style="font-size:12px;font-weight:700;color:${col};margin-bottom:7px">${dc==='APPROVED'?'✅':'❌'} ${dc}</div>
+            <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid rgba(255,255,255,0.03);font-size:11px"><span style="color:rgba(255,255,255,0.3)">Risk Score</span><span style="color:white;font-weight:600">${d.riskScore}/100</span></div>
+            <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid rgba(255,255,255,0.03);font-size:11px"><span style="color:rgba(255,255,255,0.3)">DTI</span><span style="color:white;font-weight:600">${d.dtiRatio}%</span></div>
+            <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid rgba(255,255,255,0.03);font-size:11px"><span style="color:rgba(255,255,255,0.3)">EMI</span><span style="color:white;font-weight:600">₹${d.emi?.toLocaleString()}</span></div>
+            <div style="display:flex;justify-content:space-between;padding:4px 0;font-size:11px"><span style="color:rgba(255,255,255,0.3)">Risk</span><span style="font-weight:600;color:${d.riskCategory==='LOW RISK'?'#34d399':d.riskCategory==='HIGH RISK'?'#f87171':'#fbbf24'}">${d.riskCategory}</span></div></div>`;
+          document.getElementById(c.id).style.borderColor=dc==='APPROVED'?'rgba(16,185,129,0.3)':'rgba(255,255,255,0.05)';
+        }catch(e){}
+      }
+      if(results.length>=2){
+        const best=results.reduce((a,b)=>a.riskScore>b.riskScore?a:b);
+        document.getElementById('cmpSum').style.display='block';
+        document.getElementById('cmpBest').innerHTML=`<div style="background:rgba(16,185,129,0.07);border:1px solid rgba(16,185,129,0.18);border-radius:9px;padding:12px;font-size:12px;color:rgba(255,255,255,0.55)">🏆 <strong style="color:#34d399">Option ${best.lbl}</strong> — Risk Score <strong style="color:white">${best.riskScore}/100</strong>. ${best.decision==='APPROVED'?'<strong style="color:#34d399">Approved</strong>':'Highest approval chances'}. ${best.recommendation?'<br><br>💡 '+best.recommendation:''}</div>`;
+      }
+    }
+
+    // EMI CALCULATOR
+    let emiCh2=null;
+    function calcEMI(){
+      const P=parseFloat(document.getElementById('eLoan').value)||500000;
+      const yr=parseInt(document.getElementById('eTenure').value)||5;
+      const ra=parseFloat(document.getElementById('eRate').value)||10;
+      document.getElementById('elv').textContent='₹'+P.toLocaleString('en-IN');
+      document.getElementById('etv').textContent=yr+' year'+(yr>1?'s':'');
+      document.getElementById('erv').textContent=ra+'%';
+      document.getElementById('emiTT').textContent=yr+' year'+(yr>1?'s':'');
+      const r=ra/12/100;const n=yr*12;
+      const emi=P*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1);
+      const total=emi*n;const interest=total-P;
+      document.getElementById('emiRes').textContent='₹'+Math.round(emi).toLocaleString('en-IN');
+      document.getElementById('emiP').textContent='₹'+P.toLocaleString('en-IN');
+      document.getElementById('emiI').textContent='₹'+Math.round(interest).toLocaleString('en-IN');
+      document.getElementById('emiT').textContent='₹'+Math.round(total).toLocaleString('en-IN');
+      const ctx=document.getElementById('emiPie').getContext('2d');
+      if(emiCh2)emiCh2.destroy();
+      emiCh2=new Chart(ctx,{type:'doughnut',data:{labels:['Principal','Interest'],datasets:[{data:[Math.round(P),Math.round(interest)],backgroundColor:['rgba(99,102,241,0.8)','rgba(249,115,22,0.8)'],borderWidth:0}]},options:{responsive:true,cutout:'65%',plugins:{legend:{position:'bottom',labels:{color:'rgba(255,255,255,0.3)',font:{size:10},padding:9,boxWidth:7}}}}});
+      const plans=[{y:3,r:12,lbl:'Fastest Repayment',bc:'rgba(239,68,68,0.15)',tc:'#f87171'},{y:5,r:10,lbl:'⭐ Best Balance',bc:'rgba(16,185,129,0.15)',tc:'#34d399'},{y:7,r:15,lbl:'Lowest EMI',bc:'rgba(99,102,241,0.15)',tc:'#a5b4fc'}];
+      document.getElementById('smartPlans').innerHTML=plans.map(p=>{
+        const pr=p.r/12/100;const pn=p.y*12;const pe=P*pr*Math.pow(1+pr,pn)/(Math.pow(1+pr,pn)-1);const pt=pe*pn;
+        return `<div class="plan-card ${p.lbl.includes('Best')?'best':''}"><span class="plan-badge" style="background:${p.bc};color:${p.tc}">${p.lbl}</span><div class="plan-emi">₹${Math.round(pe).toLocaleString()}</div><div class="plan-detail">${p.y}yr • ${p.r}% • Total ₹${Math.round(pt).toLocaleString()}</div></div>`;
+      }).join('');
+    }
+
+    // HISTORY
+    async function loadHist(){
+      try{
+        const [lR,dR]=await Promise.all([fetch(`http://localhost:8080/api/loans/history/${userId}`),fetch(`http://localhost:8080/api/loans/decisions/${userId}`)]);
+        const loans=await lR.json();const decisions=await dR.json();
+        const dMap={};decisions.forEach(d=>{if(d.application)dMap[d.application.id]=d;});
+        const div=document.getElementById('fullHist');
+        if(!loans.length){div.innerHTML='<p style="color:rgba(255,255,255,0.15);text-align:center;padding:25px;font-size:10px">No applications yet</p>';return;}
+        div.innerHTML=loans.slice().reverse().map((loan,i)=>{
+          const dec=dMap[loan.id];const decision=dec?.decision||'PENDING';
+          return `<div class="hi">
+            <div style="display:flex;align-items:center;gap:9px">
+              <div style="width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#8b5cf6);display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:10px;flex-shrink:0">${i+1}</div>
+              <div><div style="font-weight:600;color:white;font-size:11px">₹${loan.loanAmount?.toLocaleString()}</div><div style="font-size:9px;color:rgba(255,255,255,0.22)">${loan.loanPurpose||'N/A'} • ${new Date(loan.appliedAt).toLocaleDateString('en-IN')}</div></div>
+            </div>
+            <div style="text-align:right">
+              <span class="bdg ${decision==='APPROVED'?'bap':decision==='REJECTED'?'brj':'brv'}">${decision}</span>
+              <div style="font-size:9px;color:rgba(255,255,255,0.2);margin-top:2px">Credit: ${loan.creditScore||'-'}</div>
+            </div>
+          </div>`;
+        }).join('');
+      }catch(e){}
+    }
+
+    // ADMIN
+    let aCh=null;
+    async function loadAdmin(){
+      try{
+        const res=await fetch('http://localhost:8080/api/admin/stats');const s=await res.json();
+        animN('au',s.totalUsers);animN('aa',s.totalApplications);animN('aap',s.approved);animN('afd',s.fraudCount||0);
+        const ctx=document.getElementById('aPie').getContext('2d');
+        if(aCh)aCh.destroy();
+        aCh=new Chart(ctx,{type:'doughnut',data:{labels:['Approved','Rejected','Under Review'],datasets:[{data:[s.approved||1,s.rejected,s.underReview],backgroundColor:['rgba(16,185,129,0.8)','rgba(239,68,68,0.8)','rgba(245,158,11,0.8)'],borderWidth:0}]},options:{responsive:true,cutout:'65%',plugins:{legend:{position:'bottom',labels:{color:'rgba(255,255,255,0.3)',font:{size:10},padding:9,boxWidth:7}}}}});
+        const rate=s.totalApplications>0?Math.round(s.approved/s.totalApplications*100):0;
+        const highRiskPct=s.totalApplications>0?Math.round((s.fraudCount||0)/s.totalApplications*100):0;
+        document.getElementById('aStat').innerHTML=`
+          <div class="sc2"><div class="st2">System Status</div><div class="sv2" style="color:#34d399;font-size:12px">🟢 Online — Port 8080</div></div>
+          <div class="sc2"><div class="st2">Approval Rate</div><div class="sv2">${rate}%</div></div>
+          <div class="sc2"><div class="st2">Fraud Flag Rate</div><div class="sv2" style="color:${highRiskPct>10?'#f87171':'#34d399'}">${highRiskPct}% of applications</div></div>
+          <div class="sc2"><div class="st2">Risk Analytics</div><div style="font-size:11px;color:rgba(255,255,255,0.4);margin-top:3px">High Risk: ${s.fraudCount||0} flagged<br>Pending Review: ${s.underReview}</div></div>`;
+      }catch(e){}
+    }
+
+    async function loadAdminApps(){
+      try{
+        const [aR,dR]=await Promise.all([fetch('http://localhost:8080/api/admin/applications'),fetch('http://localhost:8080/api/admin/decisions')]);
+        const apps=await aR.json();const decisions=await dR.json();
+        const dMap={};decisions.forEach(d=>{if(d.application)dMap[d.application.id]=d;});
+        allAdminData=apps.map(app=>({app,dec:dMap[app.id]}));
+        renderAdminTable(allAdminData);
+        // Risk analytics
+        const highRisk=decisions.filter(d=>d.riskCategory==='HIGH RISK').length;
+        const medRisk=decisions.filter(d=>d.riskCategory==='MEDIUM RISK').length;
+        const lowRisk=decisions.filter(d=>d.riskCategory==='LOW RISK').length;
+        const total=decisions.length;
+        document.getElementById('adminRiskAnalysis').innerHTML=total?`<div class="card"><div class="ch"><div class="ct">📊 Risk Distribution Analytics</div></div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px"><div class="sc2"><div class="st2">🟢 Low Risk</div><div class="sv2" style="color:#34d399">${lowRisk} (${Math.round(lowRisk/total*100)}%)</div></div><div class="sc2"><div class="st2">🟡 Medium Risk</div><div class="sv2" style="color:#fbbf24">${medRisk} (${Math.round(medRisk/total*100)}%)</div></div><div class="sc2"><div class="st2">🔴 High Risk</div><div class="sv2" style="color:#f87171">${highRisk} (${Math.round(highRisk/total*100)}%)</div></div></div></div>`:'';
+      }catch(e){}
+    }
+
+    function renderAdminTable(data){
+      const tbody=document.getElementById('aTable');
+      if(!data.length){tbody.innerHTML='<tr><td colspan="11" style="text-align:center;padding:18px;color:rgba(255,255,255,0.15)">No applications</td></tr>';return;}
+      tbody.innerHTML=data.map(({app,dec})=>{
+        const decision=dec?dec.decision:'PENDING';
+        const bc=decision==='APPROVED'?'bap':decision==='REJECTED'?'brj':'brv';
+        const rc=dec?.riskCategory||'-';const rcC=rc==='LOW RISK'?'#34d399':rc==='HIGH RISK'?'#f87171':'#fbbf24';
+        const fraud=dec?.fraudFlag?'⚠️ Yes':'No';const fC=dec?.fraudFlag?'#fbbf24':'rgba(255,255,255,0.28)';
+        const badge=dec?.badge||'-';const bIco={'PLATINUM':'💎','GOLD':'🥇','SILVER':'🥈','BRONZE':'🥉','NEW_MEMBER':'✨'};
+        return `<tr><td style="color:rgba(255,255,255,0.22)">#${app.id}</td><td>User #${app.user?.id||'?'}</td><td style="color:#a5b4fc">₹${app.loanAmount?.toLocaleString()}</td><td>${app.creditScore||'-'}</td><td>₹${app.annualIncome?.toLocaleString()}</td><td>${app.loanPurpose||'N/A'}</td><td style="color:${rcC};font-size:9px">${rc}</td><td><span class="bdg ${bc}">${decision}</span></td><td style="color:${fC};font-size:9px">${fraud}</td><td style="font-size:10px">${bIco[badge]||''}${badge}</td><td><button class="abt aap" onclick="adminDecide(${app.id},'APPROVED')">✓</button><button class="abt arj" onclick="adminDecide(${app.id},'REJECTED')">✗</button></td></tr>`;
+      }).join('');
+    }
+
+    function filterTable(){
+      const search=document.getElementById('searchInput').value.toLowerCase();
+      const status=document.getElementById('filterStatus').value;
+      const risk=document.getElementById('filterRisk').value;
+      const fraud=document.getElementById('filterFraud').value;
+      const filtered=allAdminData.filter(({app,dec})=>{
+        const decision=dec?dec.decision:'PENDING';
+        const rc=dec?.riskCategory||'';
+        const matchSearch=!search||String(app.user?.id||'').includes(search)||String(app.loanAmount||'').includes(search)||String(app.id||'').includes(search);
+        const matchStatus=!status||decision===status;
+        const matchRisk=!risk||rc===risk;
+        const matchFraud=!fraud||(fraud==='fraud'&&dec?.fraudFlag)||(fraud==='clean'&&!dec?.fraudFlag);
+        return matchSearch&&matchStatus&&matchRisk&&matchFraud;
+      });
+      renderAdminTable(filtered);
+    }
+
+    async function loadFraud(){
+      try{
+        const dR=await fetch('http://localhost:8080/api/admin/decisions');const decisions=await dR.json();
+        const frauds=decisions.filter(d=>d.fraudFlag);
+        const div=document.getElementById('fraudList');
+        if(!frauds.length){div.innerHTML='<p style="color:rgba(255,255,255,0.15);text-align:center;padding:25px;font-size:10px">✅ No fraud flags detected</p>';return;}
+        div.innerHTML=frauds.map(d=>`<div style="padding:12px 16px;border-bottom:1px solid rgba(255,255,255,0.04);display:flex;justify-content:space-between;align-items:center"><div><div style="display:flex;align-items:center;gap:7px;margin-bottom:4px"><span style="background:rgba(245,158,11,0.15);color:#fbbf24;font-size:9px;padding:2px 7px;border-radius:20px;font-weight:600">⚠️ SUSPICIOUS</span><span style="font-size:10px;color:rgba(255,255,255,0.25)">App #${d.application?.id}</span></div><div style="font-size:11px;color:white">₹${d.application?.loanAmount?.toLocaleString()} — ${d.application?.loanPurpose}</div><div style="font-size:10px;color:rgba(255,255,255,0.28);margin-top:2px">Income: ₹${d.application?.annualIncome?.toLocaleString()} | DTI: ${d.dtiRatio?.toFixed(1)}% | User #${d.application?.user?.id}</div><div style="font-size:10px;color:#f87171;margin-top:3px">Fraud Rules: ${d.dtiRatio>90?'Very high DTI':''}${d.application?.loanAmount>d.application?.annualIncome*20?' + Loan exceeds 20x income':''}</div></div><div style="text-align:right"><span class="bdg ${d.decision==='APPROVED'?'bap':d.decision==='REJECTED'?'brj':'brv'}">${d.decision}</span><div style="font-size:9px;color:rgba(255,255,255,0.22);margin-top:3px">${new Date(d.decidedAt).toLocaleDateString('en-IN')}</div><button class="abt arj" onclick="adminDecide(${d.application?.id},'REJECTED')" style="margin-top:5px">Reject</button></div></div>`).join('');
+      }catch(e){}
+    }
+
+    async function adminDecide(appId,decision){
+      try{await fetch(`http://localhost:8080/api/admin/decide/${appId}?decision=${decision}`,{method:'POST'});alert(`App #${appId} → ${decision}\nUser will see updated status on their dashboard.`);loadAdminApps();loadAdmin();}catch(e){}
+    }
+
+    // PDF
+    function downloadPDF(){
+      const{jsPDF}=window.jspdf;const doc=new jsPDF();
+      const d=curDec||JSON.parse(localStorage.getItem('lastDecision')||'{}');
+      if(!d||!d.decision){alert('Apply for a loan first to generate a report!');return;}
+      doc.setFillColor(10,11,15);doc.rect(0,0,210,45,'F');
+      doc.setFillColor(99,102,241);doc.rect(0,0,4,297,'F');
+      doc.setTextColor(255,255,255);doc.setFontSize(20);doc.setFont('helvetica','bold');doc.text('SmartCredit',14,17);
+      doc.setFontSize(9);doc.setFont('helvetica','normal');doc.setTextColor(150,150,190);
+      doc.text('AI-Powered Loan Risk Assessment Report — Weighted Credit Scoring Model',14,27);
+      doc.text('Generated: '+new Date().toLocaleDateString('en-IN')+' | Applicant: '+(userName||'N/A')+' | Badge: '+(d.badge||'NEW_MEMBER'),14,36);
+      doc.text('Security: BCrypt password hashing | Role-based access control | Input validation',14,43);
+      doc.setTextColor(40,40,40);doc.setFontSize(11);doc.setFont('helvetica','bold');doc.text('Decision Summary',14,58);
+      doc.setDrawColor(99,102,241);doc.setLineWidth(0.5);doc.line(14,61,196,61);
+      const dec=d.decision;
+      if(dec==='APPROVED'){doc.setFillColor(212,237,218);doc.setTextColor(21,87,36);}
+      else if(dec==='REJECTED'){doc.setFillColor(248,215,218);doc.setTextColor(114,28,36);}
+      else{doc.setFillColor(255,243,205);doc.setTextColor(133,100,4);}
+      doc.roundedRect(14,64,182,18,3,3,'F');doc.setFontSize(12);doc.setFont('helvetica','bold');
+      doc.text('Decision: '+dec+'  |  Risk: '+(d.riskCategory||'N/A'),105,76,{align:'center'});
+      if(d.loanAccountNumber){doc.setFillColor(235,240,255);doc.setTextColor(60,52,137);doc.roundedRect(14,85,182,11,2,2,'F');doc.setFontSize(9);doc.setFont('helvetica','bold');doc.text('Loan Account: '+d.loanAccountNumber+'  |  Credit Limit: ₹'+(d.creditLimit?Math.round(d.creditLimit).toLocaleString():'N/A'),105,93,{align:'center'});}
+      doc.setTextColor(40,40,40);doc.setFontSize(10);doc.setFont('helvetica','bold');doc.text('Weighted Credit Score Analysis (Income 40% + Debt 30% + Employment 20% + Loan 10%)',14,106);doc.line(14,109,196,109);
+      doc.setFontSize(9);
+      [['AI Credit Score (300-900)',String(d.creditScore||'N/A')],['Risk Score',d.riskScore+'/100'],['Risk Category',d.riskCategory||'N/A'],['Credit Limit','₹'+(d.creditLimit?Math.round(d.creditLimit).toLocaleString():'N/A')],['DTI Ratio',d.dtiRatio?d.dtiRatio.toFixed(1)+'%':'N/A'],['LTI Ratio',d.ltiRatio?d.ltiRatio.toFixed(2)+'x':'N/A'],['Monthly EMI','₹'+(d.emi?Math.round(d.emi).toLocaleString():'N/A')],['Fraud Flag',d.fraudFlag?'⚠️ FLAGGED':'✓ Clean']].forEach(([l,v],i)=>{
+        if(i%2===0)doc.setFillColor(248,249,250);else doc.setFillColor(255,255,255);
+        doc.rect(14,112+(i*10),182,10,'F');doc.setFont('helvetica','bold');doc.text(l+':',18,119+(i*10));doc.setFont('helvetica','normal');doc.text(v,110,119+(i*10));
+      });
+      doc.setFontSize(10);doc.setFont('helvetica','bold');doc.text('Decision Explanation',14,200);doc.line(14,203,196,203);
+      doc.setFontSize(9);doc.setFont('helvetica','normal');doc.text(doc.splitTextToSize(d.reason||'',178),14,211);
+      if(d.improvementTips&&dec==='REJECTED'){
+        doc.setFontSize(10);doc.setFont('helvetica','bold');doc.text('Improvement Plan',14,228);doc.line(14,231,196,231);
+        d.improvementTips.split(' | ').forEach((tip,i)=>{doc.setFillColor(235,248,255);doc.roundedRect(14,234+(i*12),182,9,2,2,'F');doc.setFontSize(8);doc.setFont('helvetica','normal');doc.text('→ '+tip,18,240+(i*12));});
+      }
+      if(d.recommendation){doc.setFontSize(10);doc.setFont('helvetica','bold');doc.text('Recommendation',14,270);doc.line(14,273,196,273);doc.setFillColor(240,240,255);doc.roundedRect(14,276,182,11,2,2,'F');doc.setFontSize(8);doc.setFont('helvetica','normal');doc.text('💡 '+d.recommendation,18,283);}
+      doc.setFillColor(10,11,15);doc.rect(0,283,210,14,'F');
+      doc.setTextColor(100,100,150);doc.setFontSize(7);doc.text('SmartCredit AI Banking Platform  |  BCrypt secured  |  Role-based access  |  support@smartcredit.in',105,291,{align:'center'});
+      doc.save('SmartCredit_Report_'+new Date().toLocaleDateString('en-IN').replace(/\//g,'-')+'.pdf');
+    }
+
+    // LANGUAGE
+    const T={en:{dashboard:'Dashboard',logout:'Logout'},hi:{dashboard:'डैशबोर्ड',logout:'लॉग आउट'},mr:{dashboard:'डॅशबोर्ड',logout:'लॉग आउट'}};
+    function setLang(lang){
+      document.querySelectorAll('.lb').forEach(b=>b.classList.remove('active'));
+      const i=['en','hi','mr'].indexOf(lang);if(i>=0)document.querySelectorAll('.lb')[i].classList.add('active');
+    }
+    function logout(){localStorage.clear();window.location.href='index.html';}
+
+    // INIT
+    loadDash();
+    loadLatestDecision();
+    setTimeout(calcEMI,500);
+</script>
+</body>
+</html>

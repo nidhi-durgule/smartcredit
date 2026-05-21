@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>SmartCredit - Loan Simulator</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { font-family:'Segoe UI',sans-serif; background:#f0f2f5; min-height:100vh; }
+        .navbar { background:linear-gradient(135deg,#667eea,#764ba2); padding:15px 30px; display:flex; justify-content:space-between; align-items:center; }
+        .navbar h1 { color:white; font-size:22px; }
+        .nav-btn { color:white; cursor:pointer; background:rgba(255,255,255,0.15); padding:7px 16px; border-radius:20px; font-size:13px; }
+        .main { max-width:900px; margin:30px auto; padding:0 20px; }
+        .page-title { text-align:center; margin-bottom:30px; }
+        .page-title h2 { font-size:26px; color:#333; font-weight:700; }
+        .page-title p { color:#888; font-size:14px; margin-top:8px; }
+        .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:25px; }
+        .card { background:white; padding:25px; border-radius:16px; box-shadow:0 4px 15px rgba(0,0,0,0.06); }
+        .card h3 { font-size:15px; font-weight:700; color:#333; margin-bottom:20px; }
+        .slider-group { margin-bottom:22px; }
+        .slider-header { display:flex; justify-content:space-between; margin-bottom:8px; }
+        .slider-label { font-size:13px; color:#555; font-weight:600; }
+        .slider-value { font-size:14px; font-weight:700; color:#667eea; }
+        input[type=range] { width:100%; height:6px; border-radius:6px; outline:none; cursor:pointer; -webkit-appearance:none; background:#e0e0e0; }
+        input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:18px; height:18px; border-radius:50%; background:linear-gradient(135deg,#667eea,#764ba2); cursor:pointer; }
+        .select-group { margin-bottom:22px; }
+        .select-group label { display:block; font-size:13px; font-weight:600; color:#555; margin-bottom:8px; }
+        select { width:100%; padding:11px; border:2px solid #f0f0f0; border-radius:10px; font-size:14px; outline:none; }
+        .simulate-btn { width:100%; padding:14px; background:linear-gradient(135deg,#667eea,#764ba2); color:white; border:none; border-radius:12px; font-size:15px; cursor:pointer; font-weight:700; transition:all 0.3s; }
+        .simulate-btn:hover { transform:translateY(-2px); box-shadow:0 8px 25px rgba(102,126,234,0.4); }
+        .result-box { display:none; }
+        .decision-banner { padding:20px; border-radius:14px; text-align:center; margin-bottom:20px; }
+        .approved { background:linear-gradient(135deg,#d4edda,#c3e6cb); border:2px solid #28a745; }
+        .rejected { background:linear-gradient(135deg,#f8d7da,#f5c6cb); border:2px solid #dc3545; }
+        .review { background:linear-gradient(135deg,#fff3cd,#ffeaa7); border:2px solid #ffc107; }
+        .dec-title { font-size:24px; font-weight:800; }
+        .approved .dec-title { color:#155724; }
+        .rejected .dec-title { color:#721c24; }
+        .review .dec-title { color:#856404; }
+        .metrics-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:20px; }
+        .metric { background:#f8f9fa; padding:14px; border-radius:10px; text-align:center; }
+        .metric-val { font-size:20px; font-weight:700; color:#667eea; }
+        .metric-lbl { font-size:11px; color:#999; margin-top:3px; }
+        .score-meter { margin:15px 0; }
+        .score-track { height:12px; background:#f0f0f0; border-radius:12px; overflow:hidden; }
+        .score-fill { height:100%; border-radius:12px; background:linear-gradient(90deg,#dc3545,#ffc107,#28a745); transition:width 0.8s ease; }
+        .score-labels { display:flex; justify-content:space-between; font-size:11px; color:#aaa; margin-top:5px; }
+        .tip-section { background:#f0fdf4; border:1px solid #bbf7d0; border-radius:12px; padding:18px; }
+        .tip-section h4 { color:#166534; margin-bottom:12px; font-size:14px; }
+        .tip { font-size:13px; color:#555; margin-bottom:8px; display:flex; gap:8px; }
+        .apply-now-btn { width:100%; padding:13px; background:linear-gradient(135deg,#28a745,#20c997); color:white; border:none; border-radius:12px; font-size:14px; cursor:pointer; font-weight:700; margin-top:15px; transition:all 0.3s; }
+    </style>
+</head>
+<body>
+<div class="navbar">
+    <h1>💳 SmartCredit</h1>
+    <div style="display:flex;gap:10px">
+        <span class="nav-btn" onclick="window.location.href='apply.html'">📋 Apply Now</span>
+        <span class="nav-btn" onclick="window.location.href='dashboard.html'">📊 Dashboard</span>
+        <span class="nav-btn" onclick="window.location.href='index.html'">← Logout</span>
+    </div>
+</div>
+
+<div class="main">
+    <div class="page-title">
+        <h2>🧪 Loan Eligibility Simulator</h2>
+        <p>Adjust the sliders to instantly see if your loan will get approved — before applying!</p>
+    </div>
+
+    <div class="grid-2">
+        <div class="card">
+            <h3>⚙️ Adjust Your Parameters</h3>
+
+            <div class="slider-group">
+                <div class="slider-header">
+                    <span class="slider-label">💰 Loan Amount</span>
+                    <span class="slider-value" id="loanAmtVal">₹5,00,000</span>
+                </div>
+                <input type="range" id="loanAmt" min="50000" max="5000000" step="50000" value="500000" oninput="updateSlider('loanAmt','loanAmtVal','₹',true)">
+                <div style="display:flex;justify-content:space-between;font-size:11px;color:#aaa;margin-top:4px"><span>₹50K</span><span>₹50L</span></div>
+            </div>
+
+            <div class="slider-group">
+                <div class="slider-header">
+                    <span class="slider-label">💼 Annual Income</span>
+                    <span class="slider-value" id="incomeVal">₹6,00,000</span>
+                </div>
+                <input type="range" id="income" min="100000" max="5000000" step="50000" value="600000" oninput="updateSlider('income','incomeVal','₹',true)">
+                <div style="display:flex;justify-content:space-between;font-size:11px;color:#aaa;margin-top:4px"><span>₹1L</span><span>₹50L</span></div>
+            </div>
+
+            <div class="slider-group">
+                <div class="slider-header">
+                    <span class="slider-label">💳 Credit Score</span>
+                    <span class="slider-value" id="creditVal">700</span>
+                </div>
+                <input type="range" id="credit" min="300" max="900" step="10" value="700" oninput="updateSlider('credit','creditVal','',false)">
+                <div style="display:flex;justify-content:space-between;font-size:11px;color:#aaa;margin-top:4px"><span>300 Poor</span><span>900 Excellent</span></div>
+            </div>
+
+            <div class="slider-group">
+                <div class="slider-header">
+                    <span class="slider-label">📊 Monthly Existing Debt</span>
+                    <span class="slider-value" id="debtVal">₹5,000</span>
+                </div>
+                <input type="range" id="debt" min="0" max="100000" step="1000" value="5000" oninput="updateSlider('debt','debtVal','₹',true)">
+                <div style="display:flex;justify-content:space-between;font-size:11px;color:#aaa;margin-top:4px"><span>₹0</span><span>₹1L</span></div>
+            </div>
+
+            <div class="select-group">
+                <label>👔 Employment Status</label>
+                <select id="employment">
+                    <option value="employed">✅ Employed</option>
+                    <option value="self-employed">💡 Self Employed</option>
+                    <option value="unemployed">❌ Unemployed</option>
+                </select>
+            </div>
+
+            <button class="simulate-btn" onclick="simulate()">🔮 Predict My Outcome</button>
+        </div>
+
+        <div class="card">
+            <h3>📊 Predicted Result</h3>
+            <div id="defaultMsg" style="text-align:center;padding:60px 20px;color:#aaa">
+                <div style="font-size:48px;margin-bottom:15px">🔮</div>
+                <p>Adjust the sliders and click<br><strong style="color:#667eea">Predict My Outcome</strong></p>
+            </div>
+
+            <div class="result-box" id="resultBox">
+                <div class="decision-banner" id="decBanner">
+                    <div class="dec-title" id="decTitle"></div>
+                    <div style="font-size:13px;color:#555;margin-top:5px" id="decMsg"></div>
+                </div>
+
+                <div class="score-meter">
+                    <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:#555;margin-bottom:8px">
+                        <span>Risk Score</span>
+                        <span id="scoreVal" style="color:#667eea"></span>
+                    </div>
+                    <div class="score-track"><div class="score-fill" id="scoreFill" style="width:0%"></div></div>
+                    <div class="score-labels"><span>High Risk</span><span>Medium</span><span>Low Risk</span></div>
+                </div>
+
+                <div class="metrics-grid">
+                    <div class="metric"><div class="metric-val" id="r-dti"></div><div class="metric-lbl">DTI Ratio</div></div>
+                    <div class="metric"><div class="metric-val" id="r-emi"></div><div class="metric-lbl">Monthly EMI</div></div>
+                    <div class="metric"><div class="metric-val" id="r-lti"></div><div class="metric-lbl">LTI Ratio</div></div>
+                </div>
+
+                <div class="tip-section" id="tipSection">
+                    <h4 id="tipTitle"></h4>
+                    <div id="tipContent"></div>
+                </div>
+
+                <button class="apply-now-btn" id="applyNowBtn" onclick="window.location.href='apply.html'">✅ Apply with these details →</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function updateSlider(id, valId, prefix, format) {
+      const val = document.getElementById(id).value;
+      document.getElementById(valId).textContent = prefix + (format ? parseInt(val).toLocaleString('en-IN') : val);
+    }
+
+    async function simulate() {
+      const btn = document.querySelector('.simulate-btn');
+      btn.textContent = '⏳ Predicting...';
+      const body = {
+        loanAmount: document.getElementById('loanAmt').value,
+        annualIncome: document.getElementById('income').value,
+        monthlyDebt: document.getElementById('debt').value,
+        creditScore: document.getElementById('credit').value,
+        employmentStatus: document.getElementById('employment').value
+      };
+      try {
+        const res = await fetch('http://localhost:8080/api/loans/simulate', {
+          method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body)
+        });
+        const d = await res.json();
+        document.getElementById('defaultMsg').style.display = 'none';
+        document.getElementById('resultBox').style.display = 'block';
+
+        const dec = d.decision;
+        const banner = document.getElementById('decBanner');
+        banner.className = 'decision-banner ' + (dec==='APPROVED'?'approved':dec==='REJECTED'?'rejected':'review');
+        document.getElementById('decTitle').textContent = dec==='APPROVED'?'✅ WILL BE APPROVED':dec==='REJECTED'?'❌ WILL BE REJECTED':'⏳ NEEDS REVIEW';
+        document.getElementById('decMsg').textContent = dec==='APPROVED'?'Great profile! You qualify for this loan.':dec==='REJECTED'?'Adjust the sliders to improve your chances.':'Borderline case — manual review needed.';
+
+        document.getElementById('scoreVal').textContent = d.riskScore + '/100';
+        setTimeout(() => { document.getElementById('scoreFill').style.width = d.riskScore + '%'; }, 200);
+
+        document.getElementById('r-dti').textContent = d.dtiRatio + '%';
+        document.getElementById('r-emi').textContent = '₹' + d.emi.toLocaleString();
+        document.getElementById('r-lti').textContent = d.ltiRatio + 'x';
+
+        const tipTitle = document.getElementById('tipTitle');
+        const tipContent = document.getElementById('tipContent');
+        if (dec === 'APPROVED') {
+          tipTitle.textContent = '🎉 You qualify! Here\'s why:';
+          tipTitle.style.color = '#166534';
+          tipContent.innerHTML = '<div class="tip">✅ <span>Your credit score is strong</span></div><div class="tip">✅ <span>DTI ratio is within acceptable range</span></div><div class="tip">✅ <span>Click Apply Now to proceed!</span></div>';
+        } else {
+          tipTitle.textContent = '💡 How to get approved:';
+          tipTitle.style.color = '#166534';
+          const tips = [];
+          if (d.dtiRatio > 50) tips.push('Reduce monthly debt or increase income to lower DTI below 50%');
+          if (d.riskScore < 70) tips.push('Increase credit score — try sliding it to 750+');
+          if (d.ltiRatio > 5) tips.push('Reduce loan amount to below 5x your annual income');
+          tipContent.innerHTML = tips.map(t => `<div class="tip">💡 <span>${t}</span></div>`).join('') || '<div class="tip">💡 <span>Try adjusting multiple sliders together</span></div>';
+        }
+
+        const applyBtn = document.getElementById('applyNowBtn');
+        applyBtn.style.display = dec === 'APPROVED' ? 'block' : 'none';
+      } catch(e) { alert('Make sure backend is running!'); }
+      btn.textContent = '🔮 Predict My Outcome';
+    }
+</script>
+</body>
+</html>
